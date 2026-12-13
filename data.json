@@ -1,0 +1,431 @@
+{
+  "recent": [
+    {
+      "img": "recent-01.jpg",
+      "title": "Landscape — Crescent Moon and Bridge",
+      "kr": "산수화 — 초승달과 다리",
+      "meta": "Recent work · Ink and light color on paper",
+      "alt": "Ink landscape with a crescent moon, a bridge, and lit houses in the mountains",
+      "url": ""
+    },
+    {
+      "img": "recent-02.jpg",
+      "title": "Landscape — Baekcheon-dong 百川洞",
+      "kr": "산수화 — 백천동",
+      "meta": "Recent work · Ink and light color on paper",
+      "alt": "Ink landscape of layered sharp peaks and dark masses of trees, inscribed Baekcheon-dong",
+      "url": ""
+    }
+  ],
+  "works": [
+    {
+      "n": 3,
+      "cat": "color",
+      "title": "Lily",
+      "kr": "백합",
+      "meta": "2024 · Ink and light color on paper",
+      "date": "2024.06",
+      "url": "https://www.instagram.com/p/C8cAAeNP0qu/",
+      "alt": "Color painting of white lilies, red flowers, and blue-green leaves",
+      "img": "work-03.jpg"
+    },
+    {
+      "n": 1,
+      "cat": "color",
+      "title": "Lily — Two Works",
+      "kr": "백합 — 두 점",
+      "meta": "Two versions side by side",
+      "date": "2024.06",
+      "url": "https://www.instagram.com/p/C8cAEtmvd5S/",
+      "alt": "Two lily paintings placed side by side",
+      "img": "work-01.jpg"
+    },
+    {
+      "n": 2,
+      "cat": "color",
+      "title": "Lily — In Progress",
+      "kr": "백합 — 작업 과정",
+      "meta": "On the worktable, with pigments",
+      "date": "2024.06",
+      "url": "https://www.instagram.com/p/C8cADvRP6gf/",
+      "alt": "Lily painting on the worktable with pigments and brushes",
+      "img": "work-02.jpg"
+    },
+    {
+      "n": 4,
+      "cat": "color",
+      "title": "Beginning and End",
+      "kr": "시작과 끝",
+      "meta": "2022 · Ink and light color on paper · Installation view",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4a8bUmvt54/",
+      "alt": "Framed painting of a school building and blue mountains",
+      "img": "work-04.jpg"
+    },
+    {
+      "n": 6,
+      "cat": "color",
+      "title": "Beginning and End — Detail",
+      "kr": "시작과 끝 — 작품",
+      "meta": "School building, mountains, and trees",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4apbbrvXvE/",
+      "alt": "Color landscape with a school building, blue mountains, and trees",
+      "img": "work-06.jpg"
+    },
+    {
+      "n": 5,
+      "cat": "ink",
+      "title": "Wisteria",
+      "kr": "등나무",
+      "meta": "2023 · Ink on paper",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4a7InvP0cn/",
+      "alt": "Ink painting of a thick tree trunk, mountains, and a river",
+      "img": "work-05.jpg"
+    },
+    {
+      "n": 9,
+      "cat": "color",
+      "title": "Horse (Copy)",
+      "kr": "말 (모사)",
+      "meta": "Color, finished",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KYxYBShvR/",
+      "alt": "Color copy painting of a brown horse seen from behind",
+      "img": "work-09.jpg"
+    },
+    {
+      "n": 7,
+      "cat": "color",
+      "title": "Horse — Coloring",
+      "kr": "말 — 채색 과정",
+      "meta": "In progress, with pigment dishes",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KZGHiyUd6/",
+      "alt": "Horse painting being colored, with pigment dishes",
+      "img": "work-07.jpg"
+    },
+    {
+      "n": 8,
+      "cat": "color",
+      "title": "Horse — Ink Lines",
+      "kr": "말 — 선 작업",
+      "meta": "Ink outline stage",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KZCwnSQMU/",
+      "alt": "Horse outlined in ink lines",
+      "img": "work-08.jpg"
+    },
+    {
+      "n": 12,
+      "cat": "color",
+      "title": "Eggplant and Butterfly (Copy)",
+      "kr": "가지와 나비 (모사)",
+      "meta": "Color, finished",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KYPzzSxIE/",
+      "alt": "Color copy painting of eggplants and a butterfly",
+      "img": "work-12.jpg"
+    },
+    {
+      "n": 11,
+      "cat": "color",
+      "title": "Eggplant and Butterfly — In Progress",
+      "kr": "가지와 나비 — 작업 중",
+      "meta": "Before mounting, taped to the board",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KYezqS621/",
+      "alt": "Eggplant and butterfly painting taped down while in progress",
+      "img": "work-11.jpg"
+    },
+    {
+      "n": 10,
+      "cat": "color",
+      "title": "Eggplant and Butterfly — Coloring",
+      "kr": "가지와 나비 — 채색 과정",
+      "meta": "On the worktable, with pigments",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KYi0CSJj6/",
+      "alt": "Eggplant and butterfly painting on the worktable with pigment dishes",
+      "img": "work-10.jpg"
+    },
+    {
+      "n": 15,
+      "cat": "ink",
+      "title": "Copy after Gang Se-hwang — Sanseong Namnu",
+      "kr": "산성남루 모사",
+      "meta": "Copy after Gang Se-hwang",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KVIHMS9Oq/",
+      "alt": "Copy landscape with layered blue peaks",
+      "img": "work-15.jpg"
+    },
+    {
+      "n": 13,
+      "cat": "ink",
+      "title": "Landscape Copy — Installation View",
+      "kr": "산수 (모사) — 전시 전경",
+      "meta": "Framed copy landscape",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KVP_nyDcA/",
+      "alt": "Framed ochre-toned copy landscape",
+      "img": "work-13.jpg"
+    },
+    {
+      "n": 14,
+      "cat": "ink",
+      "title": "Landscape Copy — Two Versions",
+      "kr": "산수 모사 — 두 점",
+      "meta": "Color version and ink-line version",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KVKpGSgYK/",
+      "alt": "Two versions of a copy landscape, in color and in ink lines",
+      "img": "work-14.jpg"
+    },
+    {
+      "n": 18,
+      "cat": "ink",
+      "title": "Copy after Gang Se-hwang — Yeongtong Donggu",
+      "kr": "영통동구도 모사",
+      "meta": "Copy after Gang Se-hwang",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KUZ42yttg/",
+      "alt": "Copy painting of a mountain of rounded rocks",
+      "img": "work-18.jpg"
+    },
+    {
+      "n": 17,
+      "cat": "ink",
+      "title": "Rocky Landscape (Copy)",
+      "kr": "바위 산수 (모사)",
+      "meta": "Finished work on the worktable",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KUmyXyVBh/",
+      "alt": "Color copy painting of rounded rocks and mountains",
+      "img": "work-17.jpg"
+    },
+    {
+      "n": 16,
+      "cat": "ink",
+      "title": "Rocky Landscape (Copy) — Installation View",
+      "kr": "바위 산수 (모사) — 전시 전경",
+      "meta": "Framed copy painting",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4KUrvcydAi/",
+      "alt": "Framed rocky landscape copy painting",
+      "img": "work-16.jpg"
+    },
+    {
+      "n": 21,
+      "cat": "early",
+      "title": "2021",
+      "kr": "2021",
+      "meta": "2021 · Bold color fields and an eye motif",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4EzSLwyCtF/",
+      "alt": "2021 work with primary-color patterns and a large eye",
+      "img": "work-21.jpg"
+    },
+    {
+      "n": 19,
+      "cat": "early",
+      "title": "2021 — Framed",
+      "kr": "2021 — 액자",
+      "meta": "Framed",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4E0f0bSXxH/",
+      "alt": "Framed primary-color pattern work",
+      "img": "work-19.jpg"
+    },
+    {
+      "n": 20,
+      "cat": "early",
+      "title": "2021 — Detail",
+      "kr": "2021 — 부분",
+      "meta": "Detail, held in hand",
+      "date": "2024.03",
+      "url": "https://www.instagram.com/p/C4Ez301yWIv/",
+      "alt": "Close-up detail of the primary-color pattern work",
+      "img": "work-20.jpg"
+    }
+  ],
+  "steps": [
+    {
+      "n": 26,
+      "when": "2025.04",
+      "title": "Peony — Ink Lines",
+      "kr": "모란도 선",
+      "meta": "Minhwa / court color painting, ink outline",
+      "url": "https://www.instagram.com/reel/DIY2xIaP3ME/",
+      "alt": "Peony flowers drawn in ink outline",
+      "img": "work-26.jpg"
+    },
+    {
+      "n": 25,
+      "when": "2025.05",
+      "title": "Dancheong Pattern Copy",
+      "kr": "단청 문양모사",
+      "meta": "Preparing and transferring the pattern",
+      "url": "https://www.instagram.com/reel/DJZVUY3vjq2/",
+      "alt": "Transferring a dancheong pattern onto a large sheet by the window",
+      "img": "work-25.jpg"
+    },
+    {
+      "n": 24,
+      "when": "2025.05",
+      "title": "Dancheong — Coloring Begins",
+      "kr": "단청 채색 작업",
+      "meta": "First color on a teal ground",
+      "url": "https://www.instagram.com/reel/DJ9ekWjRfw2/",
+      "alt": "Coloring a dancheong pattern on teal paper",
+      "img": "work-24.jpg"
+    },
+    {
+      "n": 23,
+      "when": "2025.05",
+      "title": "Dancheong — 80% Colored",
+      "kr": "단청 채색 80%",
+      "meta": "Pattern coloring nearly complete",
+      "url": "https://www.instagram.com/reel/DKPSuQIPlC-/",
+      "alt": "Dancheong pattern copy with coloring nearly complete",
+      "img": "work-23.jpg"
+    },
+    {
+      "n": 22,
+      "when": "2025.06",
+      "title": "Dancheong Pattern Copy — Finished",
+      "kr": "단청 문양모사도 완성",
+      "meta": "Finished work",
+      "url": "https://www.instagram.com/reel/DKzZcVGv_Kc/",
+      "alt": "Finished dancheong pattern copy",
+      "img": "work-22.jpg"
+    }
+  ],
+  "studio": [
+    {
+      "cls": "s1",
+      "img": "studio-01.jpg",
+      "title": "Dancheong on Site",
+      "kr": "단청 시공",
+      "meta": "Painting dancheong patterns on wooden beams",
+      "alt": "The artist reaching up to paint colorful dancheong patterns on wooden beams",
+      "url": ""
+    },
+    {
+      "cls": "s2",
+      "img": "studio-02.jpg",
+      "title": "Dancheong — Coloring",
+      "kr": "단청 채색",
+      "meta": "Coloring the pattern on a beam, detail",
+      "alt": "Close view of the artist coloring a green dancheong pattern on a wooden beam",
+      "url": ""
+    }
+  ],
+  "cv": {
+    "en": [
+      {
+        "heading": "Education",
+        "items": [
+          {
+            "year": "2024",
+            "text": "Bachelor's Degree in Traditional Painting, Department of Traditional Arts and Crafts, Korea National University of Cultural Heritage (Currently Enrolled)"
+          },
+          {
+            "year": "2024",
+            "text": "Graduated from Korea Creative Arts High School, Department of Fine Arts (Oriental Painting Major)"
+          },
+          {
+            "year": "2022",
+            "text": "Transferred to Korea Creative Arts High School, Department of Fine Arts (Oriental Painting Major)"
+          },
+          {
+            "year": "2021",
+            "text": "Entered Jeonnam Arts High School, Department of Fine Arts (Design Major)"
+          }
+        ]
+      },
+      {
+        "heading": "Group Exhibitions",
+        "items": [
+          {
+            "year": "2026",
+            "text": "<Desire>",
+            "where": "Gallery Eun, Seoul"
+          },
+          {
+            "year": "2023",
+            "text": "<Korea Creative Arts High School 3rd Year Art Exhibition>",
+            "where": "Art Space Eum, Gwangyang"
+          },
+          {
+            "year": "2023",
+            "text": "<Korea Creative Arts High School 2nd Year Art Exhibition>",
+            "where": "Art Space Eum, Gwangyang"
+          }
+        ]
+      },
+      {
+        "heading": "Awards",
+        "items": [
+          {
+            "year": "2023",
+            "text": "Grand Prize, The 18th Jeonnam Middle and High School Art Contest"
+          }
+        ]
+      }
+    ],
+    "ko": [
+      {
+        "heading": "학력",
+        "items": [
+          {
+            "year": "2024",
+            "text": "한국전통문화대학교 전통미술공예학과 전통회화전공 학사 재학"
+          },
+          {
+            "year": "2024",
+            "text": "한국창의예술고등학교 미술과 한국화 전공 졸업"
+          },
+          {
+            "year": "2022",
+            "text": "한국창의예술고등학교 미술과 한국화 전공 편입"
+          },
+          {
+            "year": "2021",
+            "text": "전남예술고등학교 미술과 디자인전공 입학"
+          }
+        ]
+      },
+      {
+        "heading": "단체전",
+        "items": [
+          {
+            "year": "2026",
+            "text": "〈염원〉",
+            "where": "갤러리은, 서울"
+          },
+          {
+            "year": "2023",
+            "text": "〈한국창의예술고 3학년 미술 전시회〉",
+            "where": "아트공간 이음, 광양"
+          },
+          {
+            "year": "2023",
+            "text": "〈한국창의예술고 2학년 미술 전시회〉",
+            "where": "아트공간 이음, 광양"
+          }
+        ]
+      },
+      {
+        "heading": "수상",
+        "items": [
+          {
+            "year": "2023",
+            "text": "제18회 전남중고등학생미술실기대회 최우수상"
+          }
+        ]
+      }
+    ]
+  }
+}

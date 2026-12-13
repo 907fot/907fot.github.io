@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/jpeg" href="intro-blob.jpg" />
+<title>907fot. Archive 관리자</title>
+<style>
+  :root{--ink:#111;--ink-soft:#666;--line:#ddd;--bg:#fff;--danger:#b00020}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:15px;line-height:1.5}
+  header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);
+    padding:14px 18px;display:flex;align-items:center;gap:12px;z-index:10}
+  header .brand{font-weight:800;letter-spacing:.04em}
+  header .brand .kr{font-weight:400;color:var(--ink-soft);margin-left:6px;font-size:13px}
+  header .spacer{flex:1}
+  main{max-width:860px;margin:0 auto;padding:22px 18px 120px}
+  h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:17px;margin:38px 0 4px;padding-top:22px;border-top:1px solid var(--line)}
+  h2:first-of-type{border-top:0;padding-top:0}
+  .hint{color:var(--ink-soft);font-size:13px;margin:0 0 14px}
+  label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.04em;margin:12px 0 4px}
+  input[type="text"],input[type="url"],input[type="password"],select,textarea{
+    width:100%;font:inherit;font-size:15px;padding:10px 12px;
+    border:1px solid var(--line);border-radius:0;background:#fff;color:var(--ink)}
+  textarea{min-height:110px;resize:vertical;line-height:1.6}
+  button{font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+    border:1px solid var(--ink);background:#fff;color:var(--ink);padding:9px 16px;border-radius:0}
+  button.primary{background:var(--ink);color:#fff}
+  button.small{padding:6px 10px;font-size:13px}
+  button.danger{border-color:var(--danger);color:var(--danger)}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .card{border:1px solid var(--line);padding:16px;margin:14px 0}
+  .card .head{display:flex;gap:14px;align-items:flex-start}
+  .card img.thumb{width:84px;height:84px;object-fit:cover;background:#f4f4f4;flex:none}
+  .card .title-line{font-weight:700}
+  .card .file-line{color:var(--ink-soft);font-size:12.5px;word-break:break-all}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media (max-width:640px){.grid2{grid-template-columns:1fr}}
+  .add-box{border:1px dashed #bbb;padding:16px;margin:14px 0;background:#fcfcfc}
+  .add-box h3{margin:0 0 4px;font-size:15px}
+  #status{margin:16px 0;padding:12px 14px;border:1px solid var(--line);display:none;white-space:pre-wrap}
+  #status.ok{display:block;border-color:var(--ink)}
+  #status.err{display:block;border-color:var(--danger);color:var(--danger)}
+  #saveBar{position:fixed;left:0;right:0;bottom:0;background:#fff;
+    border-top:1px solid var(--line);padding:12px 18px;display:none;
+    align-items:center;gap:12px;z-index:10}
+  #saveBar .dirty{color:var(--ink-soft);font-size:13px}
+  .token-box{border:1px solid var(--line);padding:18px;margin:18px 0}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">YOON SOL<span class="kr">윤솔</span></span>
+  <span>907fot. Archive 관리자</span>
+  <span class="spacer"></span>
+  <a href="./" target="_blank" rel="noopener">홈페이지 보기 ↗</a>
+</header>
+
+<main>
+  <h1>홈페이지 수정</h1>
+  <p class="hint">작품·과정 사진·CV를 고치고 아래 <b>저장</b> 버튼을 누르면 홈페이지에 반영돼요. 반영까지 1분쯤 걸릴 수 있어요.</p>
+
+  <div id="status" role="status"></div>
+
+  <section class="token-box" id="tokenBox">
+    <h2 style="margin-top:0;padding-top:0;border-top:0">GitHub 열쇠 연결</h2>
+    <p class="hint">처음 한 번만, GitHub에서 발급받은 열쇠(토큰)를 붙여넣어 주세요. 열쇠는 이 브라우저에만 저장되고 다른 곳으로 보내지지 않아요.</p>
+    <label for="tokenInput">열쇠 (토큰)</label>
+    <input type="password" id="tokenInput" autocomplete="off" placeholder="github_pat_..." />
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="primary" id="connectBtn">연결하기</button>
+    </div>
+  </section>
+
+  <div id="editor" class="hidden">
+    <div class="row">
+      <span id="connectedInfo" class="hint" style="margin:0"></span>
+      <span style="flex:1"></span>
+      <button type="button" class="small" id="reloadBtn">최신 내용 다시 불러오기</button>
+      <button type="button" class="small danger" id="disconnectBtn">열쇠 지우기</button>
+    </div>
+    <div id="collections"></div>
+
+    <h2>CV 경력</h2>
+    <p class="hint">한 줄에 하나씩, <b>연도 | 내용 | 장소</b> 순서로 적어 주세요. 장소가 없으면 마지막 칸은 비워도 돼요.<br />
+    예) 2026 | 〈염원〉 | 갤러리은, 서울</p>
+    <div id="cvEditor"></div>
+  </div>
+</main>
+
+<div id="saveBar">
+  <span class="dirty" id="dirtyInfo"></span>
+  <span style="flex:1"></span>
+  <button type="button" class="primary" id="saveBtn">저장하기</button>
+</div>
+
+<script>
+"use strict";
+var OWNER = "907fot", REPO = "907fot.github.io";
+var API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
+var TOKEN_KEY = "907fot-gh-token";
+
+var CATEGORIES = [
+  {value:"ink",   label:"수묵·산수 (Ink & Landscape)"},
+  {value:"color", label:"채색·화조 (Color & Hwajo)"},
+  {value:"early", label:"초기 작업 (Early Works)"}
+];
+
+var COLLECTIONS = [
+  {key:"recent", label:"최근작", sub:"Works 페이지 맨 위에 크게 보이는 작품",
+   prefix:"recent",
+   fields:[
+     {k:"title", label:"제목 (영어)"},
+     {k:"kr", label:"제목 (한국어)"},
+     {k:"meta", label:"설명 (재료 등, 영어)"},
+     {k:"url", label:"인스타그램 링크 (없으면 비워두기)", type:"url"},
+     {k:"alt", label:"사진 설명 (영어, 검색·접근성용)"}
+   ]},
+  {key:"works", label:"작품 아카이브", sub:"Archive 페이지의 작품 목록",
+   prefix:"work",
+   fields:[
+     {k:"title", label:"제목 (영어)"},
+     {k:"kr", label:"제목 (한국어)"},
+     {k:"cat", label:"분류", type:"category"},
+     {k:"meta", label:"설명 (재료 등, 영어)"},
+     {k:"date", label:"날짜 (예: 2026.12)"},
+     {k:"url", label:"인스타그램 링크 (없으면 비워두기)", type:"url"},
+     {k:"alt", label:"사진 설명 (영어, 검색·접근성용)"}
+   ]},
+  {key:"steps", label:"작업 과정 — 문양 연구", sub:"Process 페이지 아래쪽, 단청·모란도 과정",
+   prefix:"work",
+   fields:[
+     {k:"title", label:"제목 (영어)"},
+     {k:"kr", label:"제목 (한국어)"},
+     {k:"when", label:"날짜 (예: 2026.12)"},
+     {k:"meta", label:"설명 (영어)"},
+     {k:"url", label:"인스타그램 릴스 링크 (없으면 비워두기)", type:"url"},
+     {k:"alt", label:"사진 설명 (영어, 검색·접근성용)"}
+   ]},
+  {key:"studio", label:"작업 과정 — 현장 작업", sub:"Process 페이지 위쪽 사진",
+   prefix:"studio",
+   fields:[
+     {k:"title", label:"제목 (영어)"},
+     {k:"kr", label:"제목 (한국어)"},
+     {k:"meta", label:"설명 (영어)"},
+     {k:"url", label:"인스타그램 링크 (없으면 비워두기)", type:"url"},
+     {k:"alt", label:"사진 설명 (영어, 검색·접근성용)"}
+   ]}
+];
+
+var state = {
+  token: "",
+  data: null,
+  sha: null,
+  repoFiles: new Set(),
+  pending: new Map(), /* filename -> {base64, previewUrl} */
+  dirty: false,
+  saving: false
+};
+
+/* ---------- base64 helpers (UTF-8 safe) ---------- */
+/* __helpers_start__ */
+function encodeBase64Utf8(text){
+  var bytes = new TextEncoder().encode(text);
+  var bin = "";
+  for(var i = 0; i < bytes.length; i += 0x8000){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+function decodeBase64Utf8(b64){
+  var bin = atob(String(b64).replace(/\s/g, ""));
+  var bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+/* __helpers_end__ */
+
+function $(id){ return document.getElementById(id); }
+function setStatus(msg, kind){
+  var el = $("status");
+  el.textContent = msg || "";
+  el.className = kind || "";
+  if(msg) el.scrollIntoView({block:"nearest"});
+}
+function markDirty(){
+  state.dirty = true;
+  $("dirtyInfo").textContent = "저장하지 않은 변경이 있어요";
+}
+function clearDirty(){
+  state.dirty = false;
+  $("dirtyInfo").textContent = "";
+}
+window.addEventListener("beforeunload", function(e){
+  if(state.dirty){ e.preventDefault(); e.returnValue = ""; }
+});
+
+function api(path, opts){
+  opts = opts || {};
+  var headers = {
+    "Authorization": "Bearer " + state.token,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+  if(opts.body) headers["Content-Type"] = "application/json";
+  return fetch(API + path, {
+    method: opts.method || "GET",
+    headers: headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(json){
+      if(!res.ok){
+        var err = new Error(json.message || ("HTTP " + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      return json;
+    });
+  });
+}
+function friendlyError(err){
+  if(err.status === 401) return "열쇠가 맞지 않아요. 토큰을 다시 확인해 주세요.";
+  if(err.status === 403) return "권한이 부족해요. 열쇠에 이 저장소의 Contents 읽기·쓰기 권한이 있는지 확인해 주세요.";
+  if(err.status === 404) return "찾을 수 없어요. 열쇠가 907fot.github.io 저장소에 접근할 수 있는지 확인해 주세요.";
+  return "오류가 났어요: " + err.message;
+}
+
+/* ---------- image handling ---------- */
+function resizeImage(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      var max = 1600;
+      var scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      var w = Math.max(1, Math.round(img.naturalWidth * scale));
+      var h = Math.max(1, Math.round(img.naturalHeight * scale));
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      canvas.toBlob(function(blob){
+        if(!blob){ reject(new Error("사진을 변환하지 못했어요.")); return; }
+        var reader = new FileReader();
+        reader.onload = function(){
+          resolve({
+            base64: String(reader.result).split(",")[1],
+            previewUrl: URL.createObjectURL(blob)
+          });
+        };
+        reader.onerror = function(){ reject(new Error("사진을 읽지 못했어요.")); };
+        reader.readAsDataURL(blob);
+      }, "image/jpeg", 0.85);
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      reject(new Error("사진 파일을 열지 못했어요. JPG/PNG 사진인지 확인해 주세요."));
+    };
+    img.src = url;
+  });
+}
+function nextFilename(prefix){
+  var max = 0;
+  var re = new RegExp("^" + prefix + "-(\\d+)\\.jpg$");
+  function consider(name){
+    var m = re.exec(name || "");
+    if(m) max = Math.max(max, parseInt(m[1], 10));
+  }
+  state.repoFiles.forEach(consider);
+  state.pending.forEach(function(_, name){ consider(name); });
+  COLLECTIONS.forEach(function(c){
+    (state.data[c.key] || []).forEach(function(item){ consider(item.img); });
+  });
+  var n = max + 1;
+  return {n:n, name:prefix + "-" + (n < 10 ? "0" : "") + n + ".jpg"};
+}
+function thumbSrc(item){
+  var p = state.pending.get(item.img);
+  return p ? p.previewUrl : item.img;
+}
+
+/* ---------- collection editor ---------- */
+function fieldInput(col, item, field, onChange){
+  var wrap = document.createElement("div");
+  var label = document.createElement("label");
+  label.textContent = field.label;
+  wrap.appendChild(label);
+  var input;
+  if(field.type === "category"){
+    input = document.createElement("select");
+    CATEGORIES.forEach(function(c){
+      var opt = document.createElement("option");
+      opt.value = c.value; opt.textContent = c.label;
+      input.appendChild(opt);
+    });
+    input.value = item[field.k] || "ink";
+  } else {
+    input = document.createElement("input");
+    input.type = field.type === "url" ? "url" : "text";
+    input.value = item[field.k] || "";
+  }
+  input.addEventListener("input", function(){
+    item[field.k] = input.value;
+    onChange();
+  });
+  input.addEventListener("change", function(){
+    item[field.k] = input.value;
+    onChange();
+  });
+  wrap.appendChild(input);
+  return wrap;
+}
+
+function renderCollection(col){
+  var host = $("col-" + col.key);
+  host.innerHTML = "";
+  var items = state.data[col.key] || (state.data[col.key] = []);
+
+  items.forEach(function(item, idx){
+    var card = document.createElement("div");
+    card.className = "card";
+
+    var head = document.createElement("div");
+    head.className = "head";
+    var img = document.createElement("img");
+    img.className = "thumb";
+    img.src = thumbSrc(item);
+    img.alt = "";
+    head.appendChild(img);
+
+    var headText = document.createElement("div");
+    headText.style.flex = "1";
+    var t = document.createElement("div");
+    t.className = "title-line";
+    t.textContent = (item.kr || item.title || "(제목 없음)") +
+      (item.title && item.kr ? " · " + item.title : "");
+    headText.appendChild(t);
+    var f = document.createElement("div");
+    f.className = "file-line";
+    f.textContent = item.img + (state.pending.has(item.img) ? " (새 사진, 저장할 때 올라가요)" : "");
+    headText.appendChild(f);
+
+    var btns = document.createElement("div");
+    btns.className = "row";
+    btns.style.marginTop = "8px";
+    function mkBtn(text, fn, cls){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "small" + (cls ? " " + cls : "");
+      b.textContent = text;
+      b.addEventListener("click", fn);
+      btns.appendChild(b);
+      return b;
+    }
+    mkBtn("↑ 위로", function(){
+      if(idx === 0) return;
+      items.splice(idx - 1, 0, items.splice(idx, 1)[0]);
+      markDirty(); renderCollection(col);
+    });
+    mkBtn("↓ 아래로", function(){
+      if(idx === items.length - 1) return;
+      items.splice(idx + 1, 0, items.splice(idx, 1)[0]);
+      markDirty(); renderCollection(col);
+    });
+    var replaceLabel = document.createElement("label");
+    replaceLabel.style.margin = "0";
+    var replaceBtn = document.createElement("button");
+    replaceBtn.type = "button"; replaceBtn.className = "small";
+    replaceBtn.textContent = "사진 바꾸기";
+    var replaceInput = document.createElement("input");
+    replaceInput.type = "file"; replaceInput.accept = "image/*";
+    replaceInput.className = "hidden";
+    replaceBtn.addEventListener("click", function(){ replaceInput.click(); });
+    replaceInput.addEventListener("change", function(){
+      var file = replaceInput.files[0];
+      if(!file) return;
+      setStatus("사진을 준비하고 있어요…");
+      resizeImage(file).then(function(prepared){
+        var next = nextFilename(col.prefix);
+        state.pending.set(next.name, prepared);
+        item.img = next.name;
+        if(col.prefix === "work") item.n = next.n;
+        markDirty();
+        setStatus("새 사진을 골랐어요. 저장 버튼을 눌러야 홈페이지에 올라가요.", "ok");
+        renderCollection(col);
+      }).catch(function(err){ setStatus(err.message, "err"); });
+    });
+    replaceLabel.appendChild(replaceBtn);
+    replaceLabel.appendChild(replaceInput);
+    btns.appendChild(replaceLabel);
+    mkBtn("삭제", function(){
+      if(!confirm("“" + (item.kr || item.title || "이 항목") + "”을(를) 목록에서 지울까요?\n저장 버튼을 눌러야 홈페이지에서 사라져요.")) return;
+      items.splice(idx, 1);
+      markDirty(); renderCollection(col);
+    }, "danger");
+    headText.appendChild(btns);
+    head.appendChild(headText);
+    card.appendChild(head);
+
+    var grid = document.createElement("div");
+    grid.className = "grid2";
+    col.fields.forEach(function(field){
+      grid.appendChild(fieldInput(col, item, field, markDirty));
+    });
+    card.appendChild(grid);
+    host.appendChild(card);
+  });
+
+  /* add form */
+  var add = document.createElement("div");
+  add.className = "add-box";
+  var h = document.createElement("h3");
+  h.textContent = "+ 새 항목 추가";
+  add.appendChild(h);
+  var draft = {};
+  var fileLabel = document.createElement("label");
+  fileLabel.textContent = "사진 (필수)";
+  add.appendChild(fileLabel);
+  var fileInput = document.createElement("input");
+  fileInput.type = "file"; fileInput.accept = "image/*";
+  add.appendChild(fileInput);
+  var grid = document.createElement("div");
+  grid.className = "grid2";
+  col.fields.forEach(function(field){
+    grid.appendChild(fieldInput(col, draft, field, function(){}));
+  });
+  add.appendChild(grid);
+  var addBtn = document.createElement("button");
+  addBtn.type = "button"; addBtn.className = "primary";
+  addBtn.style.marginTop = "14px";
+  addBtn.textContent = "목록에 추가";
+  addBtn.addEventListener("click", function(){
+    var file = fileInput.files[0];
+    if(!file){ setStatus("사진을 먼저 골라 주세요.", "err"); return; }
+    if(!draft.title && !draft.kr){ setStatus("제목을 입력해 주세요.", "err"); return; }
+    addBtn.disabled = true;
+    setStatus("사진을 준비하고 있어요…");
+    resizeImage(file).then(function(prepared){
+      var next = nextFilename(col.prefix);
+      state.pending.set(next.name, prepared);
+      var item = {img: next.name};
+      if(col.prefix === "work") item.n = next.n;
+      col.fields.forEach(function(field){
+        item[field.k] = draft[field.k] || (field.type === "category" ? "ink" : "");
+      });
+      if(col.key === "studio") item.cls = items.length % 2 ? "s2" : "s1";
+      items.unshift(item);
+      markDirty();
+      setStatus("목록 맨 위에 추가했어요. 순서와 내용을 확인한 뒤 저장 버튼을 눌러 주세요.", "ok");
+      renderCollection(col);
+    }).catch(function(err){
+      setStatus(err.message, "err");
+    }).then(function(){ addBtn.disabled = false; });
+  });
+  add.appendChild(addBtn);
+  host.appendChild(add);
+}
+
+function renderCollections(){
+  var host = $("collections");
+  host.innerHTML = "";
+  COLLECTIONS.forEach(function(col){
+    var h = document.createElement("h2");
+    h.textContent = col.label;
+    host.appendChild(h);
+    var p = document.createElement("p");
+    p.className = "hint";
+    p.textContent = col.sub + " · 위에서부터 홈페이지에 보이는 순서예요.";
+    host.appendChild(p);
+    var div = document.createElement("div");
+    div.id = "col-" + col.key;
+    host.appendChild(div);
+    renderCollection(col);
+  });
+}
+
+/* ---------- CV editor ---------- */
+function cvLinesToItems(text){
+  return text.split("\n").map(function(line){ return line.trim(); })
+    .filter(function(line){ return line.length > 0; })
+    .map(function(line){
+      var parts = line.split("|").map(function(s){ return s.trim(); });
+      var item = {year: parts[0] || "", text: parts[1] || ""};
+      if(parts[2]) item.where = parts[2];
+      return item;
+    });
+}
+function cvItemsToLines(items){
+  return (items || []).map(function(it){
+    return [it.year || "", it.text || "", it.where || ""].join(" | ").replace(/ \| $/, "");
+  }).join("\n");
+}
+function renderCv(){
+  var host = $("cvEditor");
+  host.innerHTML = "";
+  [["en", "영어 CV"], ["ko", "한국어 CV"]].forEach(function(pair){
+    var lang = pair[0];
+    var h = document.createElement("h3");
+    h.textContent = pair[1];
+    h.style.margin = "22px 0 6px";
+    host.appendChild(h);
+    var groups = (state.data.cv && state.data.cv[lang]) || [];
+    if(!state.data.cv) state.data.cv = {en:[], ko:[]};
+    state.data.cv[lang] = groups;
+    groups.forEach(function(group, gi){
+      var card = document.createElement("div");
+      card.className = "card";
+      var label = document.createElement("label");
+      label.textContent = "구분 제목";
+      label.style.marginTop = "0";
+      card.appendChild(label);
+      var heading = document.createElement("input");
+      heading.type = "text";
+      heading.value = group.heading || "";
+      heading.addEventListener("input", function(){
+        group.heading = heading.value; markDirty();
+      });
+      card.appendChild(heading);
+      var label2 = document.createElement("label");
+      label2.textContent = "경력 (한 줄에 하나: 연도 | 내용 | 장소)";
+      card.appendChild(label2);
+      var ta = document.createElement("textarea");
+      ta.value = cvItemsToLines(group.items);
+      ta.addEventListener("input", function(){
+        group.items = cvLinesToItems(ta.value); markDirty();
+      });
+      card.appendChild(ta);
+      var row = document.createElement("div");
+      row.className = "row";
+      row.style.marginTop = "10px";
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "small danger";
+      del.textContent = "이 구분 삭제";
+      del.addEventListener("click", function(){
+        if(!confirm("“" + (group.heading || "이 구분") + "”을(를) 지울까요?")) return;
+        groups.splice(gi, 1); markDirty(); renderCv();
+      });
+      row.appendChild(del);
+      card.appendChild(row);
+      host.appendChild(card);
+    });
+    var addBtn = document.createElement("button");
+    addBtn.type = "button"; addBtn.className = "small";
+    addBtn.textContent = "+ 구분 추가 (" + pair[1] + ")";
+    addBtn.addEventListener("click", function(){
+      groups.push({heading:"", items:[]});
+      markDirty(); renderCv();
+    });
+    host.appendChild(addBtn);
+  });
+}
+
+function renderAll(){
+  renderCollections();
+  renderCv();
+}
+
+/* ---------- load & save ---------- */
+function loadData(){
+  return Promise.all([
+    api("/contents/data.json"),
+    api("/contents/")
+  ]).then(function(results){
+    var file = results[0], listing = results[1];
+    state.sha = file.sha;
+    state.data = JSON.parse(decodeBase64Utf8(file.content));
+    state.repoFiles = new Set((listing || []).map(function(f){ return f.name; }));
+    state.pending.clear();
+    clearDirty();
+    renderAll();
+  });
+}
+
+function connect(token){
+  state.token = token;
+  setStatus("연결하고 있어요…");
+  return api("").then(function(repo){
+    localStorage.setItem(TOKEN_KEY, token);
+    $("tokenBox").classList.add("hidden");
+    $("editor").classList.remove("hidden");
+    $("saveBar").style.display = "flex";
+    $("connectedInfo").textContent = "연결됨: " + repo.full_name;
+    return loadData();
+  }).then(function(){
+    setStatus("최신 내용을 불러왔어요. 고친 뒤 저장 버튼을 눌러 주세요.", "ok");
+  }).catch(function(err){
+    setStatus(friendlyError(err), "err");
+    throw err;
+  });
+}
+
+function save(){
+  if(state.saving || !state.data) return;
+  state.saving = true;
+  $("saveBtn").disabled = true;
+  var uploads = Array.from(state.pending.entries());
+  var chain = Promise.resolve();
+  uploads.forEach(function(entry, i){
+    var name = entry[0], prepared = entry[1];
+    chain = chain.then(function(){
+      setStatus("사진 올리는 중… (" + (i + 1) + "/" + uploads.length + ") " + name);
+      return api("/contents/" + encodeURIComponent(name), {
+        method: "PUT",
+        body: {message: "Add image " + name + " via admin", content: prepared.base64}
+      });
+    });
+  });
+  chain.then(function(){
+    setStatus("홈페이지 내용 저장 중…");
+    return api("/contents/data.json", {
+      method: "PUT",
+      body: {
+        message: "Update homepage content via admin",
+        content: encodeBase64Utf8(JSON.stringify(state.data, null, 2) + "\n"),
+        sha: state.sha
+      }
+    });
+  }).then(function(res){
+    if(res.content && res.content.sha) state.sha = res.content.sha;
+    uploads.forEach(function(entry){
+      state.repoFiles.add(entry[0]);
+      state.pending.delete(entry[0]);
+    });
+    clearDirty();
+    renderAll();
+    setStatus("저장했어요. 홈페이지에 반영되기까지 1분쯤 걸릴 수 있어요.", "ok");
+  }).catch(function(err){
+    if(err.status === 409 || err.status === 422){
+      setStatus("다른 곳에서 먼저 저장된 내용이 있어요. 최신 내용을 다시 불러올게요. 방금 고친 내용은 다시 입력해 주세요.", "err");
+      loadData().catch(function(e2){ setStatus(friendlyError(e2), "err"); });
+    } else {
+      setStatus(friendlyError(err) + "\n사진이 먼저 올라갔을 수 있어요. 다시 저장 버튼을 눌러 주세요.", "err");
+    }
+  }).then(function(){
+    state.saving = false;
+    $("saveBtn").disabled = false;
+  });
+}
+
+$("connectBtn").addEventListener("click", function(){
+  var token = $("tokenInput").value.trim();
+  if(!token){ setStatus("열쇠(토큰)를 붙여넣어 주세요.", "err"); return; }
+  connect(token).catch(function(){});
+});
+$("tokenInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter") $("connectBtn").click();
+});
+$("disconnectBtn").addEventListener("click", function(){
+  if(state.dirty && !confirm("저장하지 않은 변경이 있어요. 열쇠를 지우고 나갈까요?")) return;
+  localStorage.removeItem(TOKEN_KEY);
+  location.reload();
+});
+$("reloadBtn").addEventListener("click", function(){
+  if(state.dirty && !confirm("저장하지 않은 변경이 사라져요. 최신 내용을 다시 불러올까요?")) return;
+  setStatus("불러오는 중…");
+  loadData().then(function(){
+    setStatus("최신 내용을 불러왔어요.", "ok");
+  }).catch(function(err){ setStatus(friendlyError(err), "err"); });
+});
+$("saveBtn").addEventListener("click", save);
+
+var savedToken = localStorage.getItem(TOKEN_KEY);
+if(savedToken){
+  $("tokenInput").value = savedToken;
+  connect(savedToken).catch(function(){
+    $("tokenBox").classList.remove("hidden");
+  });
+}
+</script>
+</body>
+</html>
