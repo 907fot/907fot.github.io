@@ -1,19 +1,19 @@
 {
   "recent": [
     {
-      "img": "recent-01.jpg",
-      "title": "Landscape — Crescent Moon and Bridge",
-      "kr": "산수화 — 초승달과 다리",
-      "meta": "Recent work · Ink and light color on paper",
-      "alt": "Ink landscape with a crescent moon, a bridge, and lit houses in the mountains",
-      "url": ""
-    },
-    {
       "img": "recent-02.jpg",
       "title": "Landscape — Baekcheon-dong 百川洞",
       "kr": "산수화 — 백천동",
       "meta": "Recent work · Ink and light color on paper",
       "alt": "Ink landscape of layered sharp peaks and dark masses of trees, inscribed Baekcheon-dong",
+      "url": ""
+    },
+    {
+      "img": "recent-01.jpg",
+      "title": "Landscape — Crescent Moon and Bridge",
+      "kr": "산수화 — 초승달과 다리",
+      "meta": "Recent work · Ink and light color on paper",
+      "alt": "Ink landscape with a crescent moon, a bridge, and lit houses in the mountains",
       "url": ""
     }
   ],
