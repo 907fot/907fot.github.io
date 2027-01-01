@@ -471,7 +471,10 @@ function showScreen(id, opts){
         mainEl.classList.remove("transiting");
         if(opts.focus !== false) focusScreen(id);
       });
-    } else if(opts.focus !== false) focusScreen(id);
+    } else {
+      mainEl.scrollTop = 0;
+      if(opts.focus !== false) focusScreen(id);
+    }
     return;
   }
 
@@ -514,7 +517,7 @@ function showScreen(id, opts){
 document.querySelectorAll("[data-nav]").forEach(function(a){
   a.addEventListener("click", function(e){
     e.preventDefault();
-    showScreen(a.getAttribute("data-nav"));
+    showScreen(a.getAttribute("data-nav"), {animate:false});
   });
 });
 
