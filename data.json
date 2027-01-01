@@ -474,17 +474,6 @@
       "desc": ""
     },
     {
-      "img": "shop-13.jpg",
-      "title": "지장보살 (고려)",
-      "kr": "지장보살 (고려)",
-      "meta": "72.7 × 60.6 cm • 비단에 분채 . 금분",
-      "alt": "지장보살 (고려)",
-      "url": "",
-      "price": "₩1,000,000",
-      "status": "Available · 판매 중",
-      "desc": ""
-    },
-    {
       "img": "shop-10.jpg",
       "title": "2020",
       "kr": "2020",
@@ -494,6 +483,21 @@
       "price": "Price on request · 가격 문의",
       "status": "Available · 판매 중",
       "desc": ""
+    },
+    {
+      "img": "shop-18.jpg",
+      "title": "지장보살 (고려)",
+      "kr": "지장보살 (고려)",
+      "meta": "72.7 × 60.6 cm • 비단에 분채 . 금분",
+      "alt": "지장보살 (고려)",
+      "url": "",
+      "price": "₩1,000,000",
+      "status": "Available · 판매 중",
+      "desc": "",
+      "imgs": [
+        "shop-18.jpg",
+        "shop-19.jpg"
+      ]
     },
     {
       "img": "shop-12.jpg",
