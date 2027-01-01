@@ -474,17 +474,6 @@
       "desc": ""
     },
     {
-      "img": "shop-08.jpg",
-      "title": "Sunflower",
-      "kr": "해바라기",
-      "meta": "53.0 × 45.5 cm",
-      "alt": "Sunflower",
-      "url": "",
-      "price": "₩500,000",
-      "status": "Sold 판매 완료",
-      "desc": ""
-    },
-    {
       "img": "shop-10.jpg",
       "title": "2020",
       "kr": "2020",
@@ -493,6 +482,17 @@
       "url": "",
       "price": "Price on request · 가격 문의",
       "status": "Available · 판매 중",
+      "desc": ""
+    },
+    {
+      "img": "shop-08.jpg",
+      "title": "Sunflower",
+      "kr": "해바라기",
+      "meta": "53.0 × 45.5 cm",
+      "alt": "Sunflower",
+      "url": "",
+      "price": "₩500,000",
+      "status": "Sold 판매 완료",
       "desc": ""
     }
   ]
