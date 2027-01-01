@@ -221,6 +221,10 @@
   .shop-fig .buy{text-align:right}
   .shop-fig .price{font-weight:800;font-size:16px;color:var(--ink)}
   .shop-fig .status{color:var(--ink-soft);font-size:12.5px;margin-top:2px}
+  .status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+    margin-right:7px;vertical-align:1px}
+  .status-dot.on-sale{background:#e03131}
+  .status-dot.sold{background:#2f9e44}
 
   /* ---------- artwork detail ---------- */
   .detail-top{display:flex;justify-content:space-between;align-items:baseline;
@@ -740,6 +744,14 @@ function imgsOf(item){
 function multiBadge(item){
   return "";
 }
+function statusDot(status){
+  if(!status) return "";
+  if(status.indexOf("판매 중") >= 0 || /available/i.test(status))
+    return '<span class="status-dot on-sale" aria-hidden="true"></span>';
+  if(status.indexOf("판매 완료") >= 0 || /sold/i.test(status))
+    return '<span class="status-dot sold" aria-hidden="true"></span>';
+  return "";
+}
 var lbImgs = [], lbIdx = 0;
 function showLbPhoto(){
   document.getElementById("lbImg").src = lbImgs[lbIdx];
@@ -815,7 +827,7 @@ function openDetail(list, idx, backId, backLabel, push){
   if(item.date) lines += '<div class="line">' + esc(item.date) + '</div>';
   if(item.when) lines += '<div class="line">' + esc(item.when) + '</div>';
   if(item.price) lines += '<div class="price">' + esc(item.price) + '</div>';
-  if(item.status) lines += '<div class="line">' + esc(item.status) + '</div>';
+  if(item.status) lines += '<div class="line">' + statusDot(item.status) + esc(item.status) + '</div>';
   document.getElementById("detailLines").innerHTML = lines;
   var desc = document.getElementById("detailDesc");
   desc.hidden = !item.desc;
@@ -1009,7 +1021,7 @@ function renderShop(){
       (w.meta ? '<div class="m">' + esc(w.meta) + '</div>' : '') + '</span>' +
       '<span class="buy">' +
       (w.price ? '<div class="price">' + esc(w.price) + '</div>' : '') +
-      (w.status ? '<div class="status">' + esc(w.status) + '</div>' : '') +
+      (w.status ? '<div class="status">' + statusDot(w.status) + esc(w.status) + '</div>' : '') +
       '</span></figcaption>';
     fig.querySelector("button").addEventListener("click", function(){
       openDetail(items, idx, "shop", "Back to Shop");
