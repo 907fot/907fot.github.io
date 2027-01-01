@@ -346,7 +346,7 @@
         "heading": "Education",
         "items": [
           {
-            "year": "2024",
+            "year": "2027_",
             "text": "Bachelor's Degree in Traditional Painting, Department of Traditional Arts and Crafts, Korea National University of Cultural Heritage (Currently Enrolled)"
           },
           {
@@ -398,8 +398,8 @@
         "heading": "학력",
         "items": [
           {
-            "year": "2026",
-            "text": "한국전통문화대학교 전통미술공예학과 전통회화전공 학사 재학"
+            "year": "2027_",
+            "text": "한국전통문화대학교 전통미술공예학과 전통회화전공 학사 휴학"
           },
           {
             "year": "2024",
@@ -444,7 +444,13 @@
           }
         ]
       }
-    ]
+    ],
+    "profile": {
+      "nameKr": "윤솔",
+      "nameEn": "Yoon Sol",
+      "born": "b. 2005, South Korea",
+      "based": "전통회화 작업 • traditional painting work"
+    }
   },
   "shop": [
     {
