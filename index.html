@@ -214,6 +214,13 @@
   .shop-empty p{color:var(--ink-soft);margin:0 0 28px;max-width:36em;font-size:15px}
   .work .price{font-weight:700;font-size:14px;margin-top:8px}
   .work .status{color:var(--ink-soft);font-size:12.5px;margin-top:2px}
+  /* sale works shown large, one per row, like Recent works */
+  .shop-fig figcaption{align-items:flex-start}
+  .shop-fig .t .kr{font-weight:400;color:var(--ink-soft);margin-left:8px;font-size:12.5px}
+  .shop-fig .m{color:var(--ink-soft);font-size:12.5px;margin-top:3px}
+  .shop-fig .buy{text-align:right}
+  .shop-fig .price{font-weight:800;font-size:16px;color:var(--ink)}
+  .shop-fig .status{color:var(--ink-soft);font-size:12.5px;margin-top:2px}
 
   /* ---------- Contact ---------- */
   .contact-body{padding:clamp(28px,7vh,72px) 0 clamp(52px,9vh,88px)}
@@ -369,7 +376,7 @@
       <h2>For Sale<span class="kr">판매</span></h2>
       <span class="side">Available Works / Inquiries</span>
     </div>
-    <div class="grid" id="shopGrid"></div>
+    <div id="shopGrid"></div>
     <div class="shop-empty" id="shopEmpty" hidden>
       <p class="big">Available works<br />coming soon</p>
       <p>Works for sale will be listed here. For purchase inquiries, please get in touch by email or Instagram. <span class="kr">판매 작품은 이곳에 올라올 예정이에요. 구매 문의는 이메일이나 인스타그램으로 보내 주세요.</span></p>
@@ -836,16 +843,17 @@ function renderShop(){
       meta:[w.meta, w.price, w.status].filter(Boolean).join(" · "),
       url:w.url, alt:w.alt};
     var fig = document.createElement("figure");
-    fig.className = "work";
+    fig.className = "selected-fig shop-fig";
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(w.title) + ' larger">' +
       '<img src="' + esc(w.img) + '" alt="' + esc(w.alt) + '" loading="lazy" />' +
       multiBadge(item) + '</button>' +
-      '<figcaption><div class="t">' + esc(w.title) +
-      (w.kr ? '<span class="kr">' + esc(w.kr) + '</span>' : '') + '</div>' +
-      (w.meta ? '<div class="m">' + esc(w.meta) + '</div>' : '') +
+      '<figcaption><span><span class="t">' + esc(w.title) + '</span>' +
+      (w.kr ? '<span class="kr">' + esc(w.kr) + '</span>' : '') +
+      (w.meta ? '<div class="m">' + esc(w.meta) + '</div>' : '') + '</span>' +
+      '<span class="buy">' +
       (w.price ? '<div class="price">' + esc(w.price) + '</div>' : '') +
       (w.status ? '<div class="status">' + esc(w.status) + '</div>' : '') +
-      '</figcaption>';
+      '</span></figcaption>';
     fig.querySelector("button").addEventListener("click", function(){ openLb(item); });
     host.appendChild(fig);
   });
