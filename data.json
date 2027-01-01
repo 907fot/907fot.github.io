@@ -448,6 +448,16 @@
   },
   "shop": [
     {
+      "img": "shop-07.jpg",
+      "title": "Sunflower",
+      "kr": "해바라기",
+      "meta": "53.0 × 45.5 cm",
+      "alt": "Sunflower",
+      "url": "",
+      "price": "₩500,000",
+      "status": "Available · 판매 중"
+    },
+    {
       "img": "shop-06.jpg",
       "title": "십장생도",
       "kr": "십장생도",
