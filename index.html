@@ -446,7 +446,6 @@
       <span class="side">Email / Instagram</span>
     </div>
     <div class="contact-body">
-      <p class="big" id="contactHeading">For exhibitions,<br />commissions &amp; inquiries</p>
       <p><span id="contactTextEn">Please get in touch by email or Instagram.</span> <span class="kr" id="contactTextKr">작품 문의와 전시·협업 제안은 이메일이나 인스타그램으로 보내 주세요.</span></p>
       <div class="contact-links">
         <a class="solid" id="contactEmail" href="mailto:907fot@gmail.com">907fot@gmail.com</a>
@@ -1128,9 +1127,6 @@ function renderContact(c){
     .replace(/^https?:\/\/(www\.)?instagram\.com\//, "")
     .replace(/^_u\//, "").replace(/^@/, "").replace(/\/$/, "");
   var instaUrl = "https://www.instagram.com/_u/" + handle;
-  if(c.heading)
-    document.getElementById("contactHeading").innerHTML =
-      esc(c.heading).replace(/\n/g, "<br />");
   if(c.textEn) document.getElementById("contactTextEn").textContent = c.textEn;
   if(c.textKr) document.getElementById("contactTextKr").textContent = c.textKr;
   [["contactEmail"], ["shopEmail"]].forEach(function(pair){
