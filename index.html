@@ -222,6 +222,33 @@
   .shop-fig .price{font-weight:800;font-size:16px;color:var(--ink)}
   .shop-fig .status{color:var(--ink-soft);font-size:12.5px;margin-top:2px}
 
+  /* ---------- artwork detail ---------- */
+  .detail-top{display:flex;justify-content:space-between;align-items:baseline;
+    gap:16px;flex-wrap:wrap;margin-bottom:clamp(36px,7vh,72px)}
+  .detail-back{all:unset;cursor:pointer;font-size:15px;font-weight:500;padding:6px 0}
+  .detail-back:hover{text-decoration:underline;text-underline-offset:4px}
+  .detail-side{color:var(--ink-soft);font-size:14px}
+  .detail-hero{display:flex;justify-content:center}
+  .detail-hero img{max-width:min(760px,100%);max-height:74dvh;width:auto;height:auto;
+    object-fit:contain;box-shadow:0 24px 48px rgba(0,0,0,.22)}
+  .detail-info{max-width:760px;margin:clamp(44px,8vh,80px) auto 0}
+  .detail-info h2{margin:0 0 18px;font-size:clamp(24px,3.4vw,36px);font-weight:600;
+    letter-spacing:-.01em;line-height:1.3}
+  .detail-info h2 .kr{font-weight:500}
+  .detail-info .line{color:var(--ink-soft);font-size:16px;line-height:1.65;margin-top:6px}
+  .detail-info .price{color:var(--ink);font-weight:800;font-size:19px;margin-top:16px}
+  .detail-info .desc{margin-top:26px;font-size:15.5px;line-height:1.8;white-space:pre-wrap}
+  .detail-info .insta{display:inline-block;margin-top:26px;font-weight:600;font-size:14px;
+    border:1px solid var(--ink);padding:10px 18px;text-decoration:none}
+  .detail-more{max-width:900px;margin:clamp(48px,8vh,84px) auto 0;
+    display:flex;flex-direction:column;gap:clamp(36px,6vh,64px);align-items:center}
+  .detail-more img{max-width:100%;max-height:82dvh;width:auto;height:auto;object-fit:contain}
+  .detail-nav{border-top:1px solid var(--line);margin-top:clamp(56px,9vh,96px);
+    padding-top:26px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .detail-nav button{all:unset;cursor:pointer;font-size:15px;font-weight:500;padding:8px 0}
+  .detail-nav button:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px}
+  .detail-nav button:disabled{color:var(--ink-soft);opacity:.45;cursor:default}
+
   /* ---------- Contact ---------- */
   .contact-body{padding:clamp(28px,7vh,72px) 0 clamp(52px,9vh,88px)}
   .contact .big{font-size:clamp(34px,6.5vw,84px);font-weight:800;letter-spacing:-.02em;
@@ -387,6 +414,27 @@
     </div>
   </section>
 
+  <!-- artwork detail (opened by tapping a work) -->
+  <section class="screen" id="detail" aria-label="Artwork detail">
+    <div class="detail-top">
+      <button type="button" class="detail-back" id="detailBack">← Back to Works</button>
+      <span class="detail-side" id="detailSide"></span>
+    </div>
+    <div class="detail-hero"><img id="detailImg" alt="" /></div>
+    <div class="detail-info">
+      <h2 id="detailTitle"></h2>
+      <div id="detailLines"></div>
+      <div class="desc" id="detailDesc" hidden></div>
+      <a class="insta" id="detailInsta" href="#" target="_blank" rel="noopener" hidden>View on Instagram ↗</a>
+    </div>
+    <div class="detail-more" id="detailMore"></div>
+    <div class="detail-nav">
+      <button type="button" id="detailPrev">← Previous artwork</button>
+      <button type="button" id="detailBack2">Back to Works</button>
+      <button type="button" id="detailNext">Next artwork →</button>
+    </div>
+  </section>
+
   <!-- 6 · Contact -->
   <section class="screen contact" id="contact" aria-label="Contact">
     <div class="sec-head">
@@ -463,7 +511,7 @@ function markNav(id){
     if(a.getAttribute("data-nav") === id) a.setAttribute("aria-current","true");
     else a.removeAttribute("aria-current");
   });
-  history.replaceState(null, "", "#" + id);
+  if(id !== "detail") history.replaceState(null, "", "#" + id);
 }
 function cleanupTransit(){
   if(!transit) return;
@@ -521,8 +569,8 @@ function showScreen(id, opts){
   var toEl = document.getElementById(id);
 
   if(!animate || fromId === id){
-    ORDER.forEach(function(s){
-      document.getElementById(s).classList.toggle("active", s === id);
+    document.querySelectorAll(".screen").forEach(function(el){
+      el.classList.toggle("active", el.id === id);
     });
     mainEl.scrollTop = 0;
     if(opts.focus !== false) focusScreen(id);
@@ -575,6 +623,7 @@ mainEl.addEventListener("touchend", function(e){
   if(!document.getElementById("entry").hidden) return;
   var dialogEl = document.getElementById("lightbox");
   if(dialogEl && dialogEl.open) return;
+  if(current === "detail"){ stepDetail(dx < 0 ? 1 : -1); return; }
   var idx = ORDER.indexOf(current);
   var nextIdx = dx < 0 ? idx + 1 : idx - 1;
   if(nextIdx < 0 || nextIdx >= ORDER.length) return;
@@ -738,14 +787,117 @@ dialog.addEventListener("touchend", function(e){
 }, {passive:true});
 dialog.addEventListener("click", function(e){ if(e.target === dialog) dialog.close(); });
 
+/* ---------- artwork detail page ---------- */
+var detailState = null;
+function detailSideText(item, backLabel){
+  if(item.date) return item.date;
+  if(item.when) return item.when;
+  return backLabel.replace("Back to ", "");
+}
+function openDetail(list, idx, backId, backLabel, push){
+  if(idx < 0 || idx >= list.length) return;
+  detailState = {list:list, idx:idx, backId:backId, backLabel:backLabel};
+  var item = list[idx];
+  var imgs = imgsOf(item);
+  document.getElementById("detailBack").textContent = "← " + backLabel;
+  document.getElementById("detailBack2").textContent = backLabel;
+  document.getElementById("detailSide").textContent = detailSideText(item, backLabel);
+  var hero = document.getElementById("detailImg");
+  hero.src = imgs[0];
+  hero.alt = item.alt || "";
+  document.getElementById("detailTitle").innerHTML =
+    item.kr
+      ? '<span class="kr">' + esc(item.kr) + '</span>' +
+        (item.title && item.title !== item.kr ? " (" + esc(item.title) + ")" : "")
+      : esc(item.title || "");
+  var lines = "";
+  if(item.meta) lines += '<div class="line">' + esc(item.meta) + '</div>';
+  if(item.date) lines += '<div class="line">' + esc(item.date) + '</div>';
+  if(item.when) lines += '<div class="line">' + esc(item.when) + '</div>';
+  if(item.price) lines += '<div class="price">' + esc(item.price) + '</div>';
+  if(item.status) lines += '<div class="line">' + esc(item.status) + '</div>';
+  document.getElementById("detailLines").innerHTML = lines;
+  var desc = document.getElementById("detailDesc");
+  desc.hidden = !item.desc;
+  desc.textContent = item.desc || "";
+  var insta = document.getElementById("detailInsta");
+  insta.hidden = !item.url;
+  if(item.url) insta.href = item.url;
+  var more = document.getElementById("detailMore");
+  more.innerHTML = "";
+  imgs.slice(1).forEach(function(src){
+    var img = document.createElement("img");
+    img.src = src;
+    img.alt = item.alt || "";
+    img.loading = "lazy";
+    more.appendChild(img);
+  });
+  document.getElementById("detailPrev").disabled = idx <= 0;
+  document.getElementById("detailNext").disabled = idx >= list.length - 1;
+  document.getElementById("entry").hidden = true;
+  showScreen("detail", {animate:false});
+  if(push !== false){
+    history.pushState(null, "", "#artwork/" + encodeURIComponent(imgs[0]));
+  }
+}
+function stepDetail(d){
+  if(!detailState) return;
+  openDetail(detailState.list, detailState.idx + d,
+    detailState.backId, detailState.backLabel);
+}
+function closeDetail(){
+  if(!detailState) return;
+  showScreen(detailState.backId, {animate:false});
+}
+document.getElementById("detailBack").addEventListener("click", closeDetail);
+document.getElementById("detailBack2").addEventListener("click", closeDetail);
+document.getElementById("detailPrev").addEventListener("click", function(){ stepDetail(-1); });
+document.getElementById("detailNext").addEventListener("click", function(){ stepDetail(1); });
+window.addEventListener("popstate", function(){
+  var m = location.hash.match(/^#artwork\/(.+)$/);
+  if(m){ openArtworkByImg(decodeURIComponent(m[1]), false); return; }
+  var id = location.hash.replace("#", "");
+  if(ORDER.indexOf(id) >= 0){
+    document.getElementById("entry").hidden = true;
+    showScreen(id, {animate:false});
+  }
+});
+function openArtworkByImg(img, push){
+  var groups = [
+    {list:RECENT, backId:"works", backLabel:"Back to Works"},
+    {list:WORKS.map(archiveItem), backId:"archive", backLabel:"Back to Archive"},
+    {list:SHOP.map(shopItem), backId:"shop", backLabel:"Back to Shop"},
+    {list:STUDIO, backId:"process", backLabel:"Back to Process"}
+  ];
+  for(var g = 0; g < groups.length; g++){
+    var list = groups[g].list;
+    for(var i = 0; i < list.length; i++){
+      if(imgsOf(list[i]).indexOf(img) >= 0){
+        openDetail(list, i, groups[g].backId, groups[g].backLabel, push);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /* ---------- data (loaded from data.json; edit via admin.html) ---------- */
 var RECENT = [], WORKS = [], STEPS = [], STUDIO = [], SHOP = [];
+
+function archiveItem(w){
+  return {img:w.img || ("work-" + pad(w.n) + ".jpg"), imgs:w.imgs, title:w.title,
+    kr:w.kr, meta:w.meta, date:w.date, url:w.url, alt:w.alt, desc:w.desc};
+}
+function shopItem(w){
+  return {img:w.img, imgs:w.imgs, title:w.title, kr:w.kr, meta:w.meta,
+    price:w.price, status:w.status, url:w.url, alt:w.alt, desc:w.desc};
+}
 
 /* ---------- selected works ---------- */
 function renderRecent(){
   var selectedHost = document.getElementById("selectedWorks");
   selectedHost.innerHTML = "";
-  RECENT.forEach(function(item){
+  RECENT.forEach(function(item, idx){
     var fig = document.createElement("figure");
     fig.className = "selected-fig";
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(item.title) + ' larger">' +
@@ -754,7 +906,9 @@ function renderRecent(){
       '<figcaption><span><span class="t">' + esc(item.title) + '</span>' +
       '<span class="kr" style="margin-left:8px">' + esc(item.kr) + '</span></span>' +
       '<span>' + esc(item.meta) + '</span></figcaption>';
-    fig.querySelector("button").addEventListener("click", function(){ openLb(item); });
+    fig.querySelector("button").addEventListener("click", function(){
+      openDetail(RECENT, idx, "works", "Back to Works");
+    });
     selectedHost.appendChild(fig);
   });
 }
@@ -770,9 +924,9 @@ function renderArchive(){
   var list = filteredWorks();
   count.textContent = list.length + (list.length === 1 ? " work" : " works");
   grid.innerHTML = "";
-  list.forEach(function(w){
-    var item = {img:w.img || ("work-" + pad(w.n) + ".jpg"), imgs:w.imgs, title:w.title, kr:w.kr,
-      meta:w.meta, date:w.date, url:w.url, alt:w.alt};
+  var items = list.map(archiveItem);
+  list.forEach(function(w, idx){
+    var item = items[idx];
     var fig = document.createElement("figure");
     fig.className = "work";
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(w.title) + ' larger">' +
@@ -781,7 +935,9 @@ function renderArchive(){
       '<figcaption><div class="t">' + esc(w.title) +
       '<span class="kr">' + esc(w.kr) + '</span></div>' +
       '<div class="m">' + esc(w.meta) + '</div></figcaption>';
-    fig.querySelector("button").addEventListener("click", function(){ openLb(item); });
+    fig.querySelector("button").addEventListener("click", function(){
+      openDetail(items, idx, "archive", "Back to Archive");
+    });
     grid.appendChild(fig);
   });
 }
@@ -808,7 +964,9 @@ function renderStudio(){
       '<figcaption><span class="t">' + esc(item.title) + '</span>' +
       '<span class="kr">' + esc(item.kr) + '</span>' +
       '<div>' + esc(item.meta) + '</div></figcaption>';
-    fig.querySelector("button").addEventListener("click", function(){ openLb(item); });
+    fig.querySelector("button").addEventListener("click", function(){
+      openDetail(STUDIO, i, "process", "Back to Process");
+    });
     studio.appendChild(fig);
   });
 }
@@ -838,10 +996,9 @@ function renderShop(){
   var host = document.getElementById("shopGrid");
   host.innerHTML = "";
   document.getElementById("shopEmpty").hidden = SHOP.length > 0;
-  SHOP.forEach(function(w){
-    var item = {img:w.img, imgs:w.imgs, title:w.title, kr:w.kr,
-      meta:[w.meta, w.price, w.status].filter(Boolean).join(" · "),
-      url:w.url, alt:w.alt};
+  var items = SHOP.map(shopItem);
+  SHOP.forEach(function(w, idx){
+    var item = items[idx];
     var fig = document.createElement("figure");
     fig.className = "selected-fig shop-fig";
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(w.title) + ' larger">' +
@@ -854,7 +1011,9 @@ function renderShop(){
       (w.price ? '<div class="price">' + esc(w.price) + '</div>' : '') +
       (w.status ? '<div class="status">' + esc(w.status) + '</div>' : '') +
       '</span></figcaption>';
-    fig.querySelector("button").addEventListener("click", function(){ openLb(item); });
+    fig.querySelector("button").addEventListener("click", function(){
+      openDetail(items, idx, "shop", "Back to Shop");
+    });
     host.appendChild(fig);
   });
 }
@@ -898,6 +1057,16 @@ fetch("data.json", {cache:"no-store"})
     renderSteps();
     renderShop();
     renderCv(data.cv || {});
+    var m = location.hash.match(/^#artwork\/(.+)$/);
+    if(m){
+      openArtworkByImg(decodeURIComponent(m[1]), false);
+    } else {
+      var sid = location.hash.replace("#", "");
+      if(ORDER.indexOf(sid) >= 0 && sid !== "process"){
+        document.getElementById("entry").hidden = true;
+        showScreen(sid, {animate:false});
+      }
+    }
   })
   .catch(function(){
     document.getElementById("dataError").hidden = false;
