@@ -72,10 +72,11 @@
   .entry.returning .hanja{transition:opacity .5s ease .35s,transform .5s ease .35s}
 
   /* ---------- nav ---------- */
-  nav{flex:none;z-index:50;background:var(--nav);border-bottom:1px solid var(--line);
-    transition:transform .35s ease,margin-top .35s ease}
-  /* scrolling down slides the whole top bar up out of view; scrolling up brings it back */
-  body.nav-hidden nav{transform:translateY(-100%)}
+  /* the top bar overlays the content and moves 1:1 with scrolling (see
+     the scroll handler): it rises attached to the page the moment you
+     scroll down, and comes back the same way when you scroll up */
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--nav);
+    border-bottom:1px solid var(--line);will-change:transform}
   .nav-in{max-width:1440px;margin:0 auto;padding:0 clamp(20px,4.5vw,64px);
     display:flex;align-items:center;gap:20px;min-height:64px}
   .brand{text-decoration:none;font-weight:800;letter-spacing:.02em;font-size:17px;white-space:nowrap}
@@ -89,6 +90,7 @@
 
   /* ---------- screens: one section shown, scrolling stays inside it ---------- */
   main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding-top:var(--navh,64px);
     overflow-anchor:none;-webkit-overflow-scrolling:touch}
   .screen{display:none;max-width:1440px;margin:0 auto;width:100%;
     padding:clamp(26px,4.5vh,52px) clamp(20px,4.5vw,64px) clamp(60px,9vh,100px)}
@@ -173,7 +175,7 @@
   .selected-fig figcaption .t{color:var(--ink);font-weight:500}
 
   /* ---------- Archive ---------- */
-  .filters{position:sticky;top:0;z-index:5;background:var(--bg);
+  .filters{background:var(--bg);
     display:flex;gap:6px;flex-wrap:wrap;align-items:center;
     padding:14px 0;margin-bottom:28px;border-bottom:1px solid var(--line)}
   .filters button{font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;
@@ -525,35 +527,32 @@ document.querySelectorAll("[data-nav]").forEach(function(a){
   });
 });
 
-/* ---------- top bar: hide on scroll down, show on scroll up ---------- */
+/* ---------- top bar: moves 1:1 with scrolling, attached to the page ---------- */
 var navEl = document.querySelector("nav");
 var lastScrollTop = 0;
+var navOffset = 0;
+function measureNav(){
+  document.documentElement.style.setProperty("--navh", navEl.offsetHeight + "px");
+  navOffset = Math.min(navOffset, navEl.offsetHeight);
+  navEl.style.transform = "translateY(" + (-navOffset) + "px)";
+}
 function showNav(){
-  document.body.classList.remove("nav-hidden");
-  navEl.style.marginTop = "";
+  navOffset = 0;
+  navEl.style.transform = "";
 }
-function hideNav(){
-  document.body.classList.add("nav-hidden");
-  navEl.style.marginTop = "-" + navEl.offsetHeight + "px";
-}
+measureNav();
+window.addEventListener("resize", measureNav);
 mainEl.addEventListener("scroll", function(){
   var y = mainEl.scrollTop;
-  if(transit || entering || !document.getElementById("entry").hidden){
-    lastScrollTop = y;
-    return;
+  var dy = y - lastScrollTop;
+  lastScrollTop = y;
+  if(transit || entering || !document.getElementById("entry").hidden) return;
+  if(y <= 0){
+    navOffset = 0;
+  } else {
+    navOffset = Math.max(0, Math.min(navEl.offsetHeight, navOffset + dy));
   }
-  /* lastScrollTop is an anchor: touch scrolling fires many tiny events,
-     so accumulate distance from the anchor instead of per-event deltas */
-  if(y < 40){
-    showNav();
-    lastScrollTop = y;
-  } else if(y - lastScrollTop > 24){
-    hideNav();
-    lastScrollTop = y;
-  } else if(lastScrollTop - y > 24){
-    showNav();
-    lastScrollTop = y;
-  }
+  navEl.style.transform = "translateY(" + (-navOffset) + "px)";
 }, {passive:true});
 navEl.addEventListener("focusin", showNav);
 
