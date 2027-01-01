@@ -290,7 +290,8 @@ var TABS = [
   {key:"cv", label:"CV", kr:"경력"},
   {key:"works", label:"Works", kr:"최근작"},
   {key:"archive", label:"Archive", kr:"작품"},
-  {key:"shop", label:"Shop", kr:"판매"}
+  {key:"shop", label:"Shop", kr:"판매"},
+  {key:"contact", label:"Contact", kr:"연락"}
 ];
 
 var state = {
@@ -471,6 +472,7 @@ function renderTab(){
   var host = $("tabBody");
   host.innerHTML = "";
   if(state.tab === "cv"){ renderCv(host); return; }
+  if(state.tab === "contact"){ renderContactAdmin(host); return; }
   COLLECTIONS.filter(function(c){ return c.tab === state.tab; })
     .forEach(function(col){ renderCollection(host, col); });
 }
@@ -641,6 +643,40 @@ function renderCv(host){
     });
     host.appendChild(addBtn);
   });
+}
+
+function renderContactAdmin(host){
+  var p = document.createElement("p");
+  p.className = "hint";
+  p.innerHTML = "홈페이지 <b>Contact(연락)</b> 화면에 보이는 글과 이메일·인스타그램을 여기서 바꿀 수 있어요. 고친 뒤 아래 <b>게시하기</b>를 눌러 주세요.";
+  host.appendChild(p);
+  var c = state.data.contact || (state.data.contact = {
+    heading: "For exhibitions,\ncommissions & inquiries",
+    textEn: "Please get in touch by email or Instagram.",
+    textKr: "작품 문의와 전시·협업 제안은 이메일이나 인스타그램으로 보내 주세요.",
+    email: "907fot@gmail.com",
+    instagram: "907fot"
+  });
+  var card = document.createElement("div");
+  card.className = "cv-card";
+  [["heading", "큰 제목 (줄바꿈하면 그 자리에서 줄이 바뀌어요)", "textarea"],
+   ["textEn", "안내 글 (영어)", "text"],
+   ["textKr", "안내 글 (한국어)", "text"],
+   ["email", "이메일", "email"],
+   ["instagram", "인스타그램 아이디 (@ 없이, 예: 907fot)", "text"]
+  ].forEach(function(f){
+    var label = document.createElement("label");
+    label.textContent = f[1];
+    card.appendChild(label);
+    var input = document.createElement(f[2] === "textarea" ? "textarea" : "input");
+    if(f[2] !== "textarea") input.type = f[2];
+    input.value = c[f[0]] || "";
+    input.addEventListener("input", function(){
+      c[f[0]] = input.value; markDirty();
+    });
+    card.appendChild(input);
+  });
+  host.appendChild(card);
 }
 
 function openSheet(id){ $(id).classList.add("open"); }

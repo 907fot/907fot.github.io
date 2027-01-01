@@ -412,8 +412,8 @@
       <p class="big">Available works<br />coming soon</p>
       <p>Works for sale will be listed here. For purchase inquiries, please get in touch by email or Instagram. <span class="kr">판매 작품은 이곳에 올라올 예정이에요. 구매 문의는 이메일이나 인스타그램으로 보내 주세요.</span></p>
       <div class="contact-links">
-        <a class="solid" href="mailto:907fot@gmail.com">907fot@gmail.com</a>
-        <a href="https://www.instagram.com/_u/907fot" target="_blank" rel="noopener">Instagram @907fot ↗</a>
+        <a class="solid" id="shopEmail" href="mailto:907fot@gmail.com">907fot@gmail.com</a>
+        <a id="shopInsta" href="https://www.instagram.com/_u/907fot" target="_blank" rel="noopener">Instagram @907fot ↗</a>
       </div>
     </div>
   </section>
@@ -446,17 +446,17 @@
       <span class="side">Email / Instagram</span>
     </div>
     <div class="contact-body">
-      <p class="big">For exhibitions,<br />commissions &amp; inquiries</p>
-      <p>Please get in touch by email or Instagram. <span class="kr">작품 문의와 전시·협업 제안은 이메일이나 인스타그램으로 보내 주세요.</span></p>
+      <p class="big" id="contactHeading">For exhibitions,<br />commissions &amp; inquiries</p>
+      <p><span id="contactTextEn">Please get in touch by email or Instagram.</span> <span class="kr" id="contactTextKr">작품 문의와 전시·협업 제안은 이메일이나 인스타그램으로 보내 주세요.</span></p>
       <div class="contact-links">
-        <a class="solid" href="mailto:907fot@gmail.com">907fot@gmail.com</a>
-        <a href="https://www.instagram.com/_u/907fot" target="_blank" rel="noopener">Instagram @907fot ↗</a>
+        <a class="solid" id="contactEmail" href="mailto:907fot@gmail.com">907fot@gmail.com</a>
+        <a id="contactInsta" href="https://www.instagram.com/_u/907fot" target="_blank" rel="noopener">Instagram @907fot ↗</a>
       </div>
     </div>
     <div class="foot">
       <span>© <span id="copyYear">2027</span> Yoon Sol. All Rights Reserved.</span>
       <span>
-        <a href="https://www.instagram.com/_u/907fot" target="_blank" rel="noopener">@907fot</a>
+        <a id="footInsta" href="https://www.instagram.com/_u/907fot" target="_blank" rel="noopener">@907fot</a>
         &nbsp;·&nbsp;
         <a href="mailto:907fot@gmail.com">907fot@gmail.com</a>
       </span>
@@ -1078,6 +1078,7 @@ fetch("data.json", {cache:"no-store"})
     renderSteps();
     renderShop();
     renderCv(data.cv || {});
+    renderContact(data.contact || {});
     preloadPhotos();
     var m = pendingInitialHash.match(/^#artwork\/(.+)$/);
     var sid = pendingInitialHash.replace("#", "");
@@ -1118,6 +1119,30 @@ function preloadPhotos(){
   function start(){ next(); next(); next(); }
   if(window.requestIdleCallback) requestIdleCallback(start, {timeout:1200});
   else setTimeout(start, 400);
+}
+
+/* ---------- contact (editable in admin) ---------- */
+function renderContact(c){
+  var email = (c.email || "907fot@gmail.com").trim();
+  var handle = (c.instagram || "907fot").trim()
+    .replace(/^https?:\/\/(www\.)?instagram\.com\//, "")
+    .replace(/^_u\//, "").replace(/^@/, "").replace(/\/$/, "");
+  var instaUrl = "https://www.instagram.com/_u/" + handle;
+  if(c.heading)
+    document.getElementById("contactHeading").innerHTML =
+      esc(c.heading).replace(/\n/g, "<br />");
+  if(c.textEn) document.getElementById("contactTextEn").textContent = c.textEn;
+  if(c.textKr) document.getElementById("contactTextKr").textContent = c.textKr;
+  [["contactEmail"], ["shopEmail"]].forEach(function(pair){
+    var a = document.getElementById(pair[0]);
+    if(a){ a.href = "mailto:" + email; a.textContent = email; }
+  });
+  [["contactInsta", "Instagram @" + handle + " ↗"],
+   ["shopInsta", "Instagram @" + handle + " ↗"],
+   ["footInsta", "@" + handle]].forEach(function(pair){
+    var a = document.getElementById(pair[0]);
+    if(a){ a.href = instaUrl; a.textContent = pair[1]; }
+  });
 }
 
 /* ---------- CV language ---------- */
