@@ -449,13 +449,17 @@
   "shop": [
     {
       "img": "shop-04.jpg",
-      "title": "< 경쟁 > Competition",
+      "title": "Competition",
       "kr": "< 경쟁 > Competition",
       "meta": "72.7 x 60.6 cm",
-      "alt": "< 경쟁 > Competition",
+      "alt": "지본채색",
       "url": "",
       "price": "₩5,000,000",
-      "status": "Available · 판매 중"
+      "status": "Available · 판매 중",
+      "imgs": [
+        "shop-04.jpg",
+        "shop-05.jpg"
+      ]
     }
   ]
 }
