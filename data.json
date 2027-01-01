@@ -320,6 +320,24 @@
       "meta": "Coloring the pattern on a beam, detail",
       "alt": "Close view of the artist coloring a green dancheong pattern on a wooden beam",
       "url": ""
+    },
+    {
+      "cls": "s1",
+      "img": "studio-03.jpg",
+      "title": "Dancheong on Site — Under the Beam",
+      "kr": "단청 시공 — 보 아래에서",
+      "meta": "Working beneath a weathered painted beam",
+      "alt": "The artist in protective clothing and a mask working beneath a weathered dancheong-painted beam",
+      "url": ""
+    },
+    {
+      "cls": "s2",
+      "img": "studio-04.jpg",
+      "title": "Dancheong on Site — Floral Beam",
+      "kr": "단청 시공 — 꽃 문양 보",
+      "meta": "Beneath a finished floral dancheong beam",
+      "alt": "The artist beneath a colorful floral dancheong beam",
+      "url": ""
     }
   ],
   "cv": {
