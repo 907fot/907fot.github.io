@@ -144,6 +144,17 @@ var COLLECTIONS = [
      {k:"url", label:"인스타그램 릴스 링크 (없으면 비워두기)", type:"url"},
      {k:"alt", label:"사진 설명 (영어, 검색·접근성용)"}
    ]},
+  {key:"shop", label:"판매 작품", sub:"Shop 페이지의 판매 작품 목록 (가격·판매 상태 포함)",
+   prefix:"shop",
+   fields:[
+     {k:"title", label:"제목 (영어)"},
+     {k:"kr", label:"제목 (한국어)"},
+     {k:"meta", label:"설명 (재료·크기 등, 영어)"},
+     {k:"price", label:"가격 (예: ₩300,000 또는 Price on request)"},
+     {k:"status", label:"판매 상태 (예: Available · 판매 중 / Sold · 판매 완료)"},
+     {k:"url", label:"인스타그램 링크 (없으면 비워두기)", type:"url"},
+     {k:"alt", label:"사진 설명 (영어, 검색·접근성용)"}
+   ]},
   {key:"studio", label:"작업 과정 — 현장 작업", sub:"Process 페이지 위쪽 사진",
    prefix:"studio",
    fields:[

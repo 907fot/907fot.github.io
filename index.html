@@ -58,7 +58,7 @@
     font-size:16px;letter-spacing:.55em;text-indent:.55em;color:var(--ink);
     transition:opacity .3s ease,transform .3s ease}
   /* diving into the blob: it rushes toward the viewer until black fills
-     the screen, then the black veil fades away onto the CV page */
+     the screen, then the black veil fades away onto the Process page */
   .entry.diving{pointer-events:none;background:#000000;
     transition:background-color .7s ease .25s}
   .entry.diving a img{transform:scale(8);
@@ -95,7 +95,7 @@
      and stacked, and main scrolls between them (see showScreen) */
   .screen.transit{overflow:hidden}
   main.transiting .screen{pointer-events:none}
-  /* emerging from the black blob onto the CV page */
+  /* emerging from the black blob onto the Process page */
   @keyframes enterRise{from{opacity:0;transform:translateY(42px)}
     to{opacity:1;transform:translateY(0)}}
   .screen.enter-rise{animation:enterRise .65s cubic-bezier(.22,.61,.21,1) both}
@@ -184,6 +184,15 @@
   .work .t .kr{font-weight:400;color:var(--ink-soft);margin-left:7px;font-size:12.5px}
   .work .m{color:var(--ink-soft);font-size:12.5px;margin-top:3px;line-height:1.45}
 
+  /* ---------- Shop ---------- */
+  .shop-empty{border:1px solid var(--line);padding:clamp(28px,6vh,56px);
+    max-width:860px}
+  .shop-empty .big{font-size:clamp(24px,4vw,40px);font-weight:800;
+    letter-spacing:-.02em;line-height:1.15;margin:0 0 14px}
+  .shop-empty p{color:var(--ink-soft);margin:0 0 28px;max-width:36em;font-size:15px}
+  .work .price{font-weight:700;font-size:14px;margin-top:8px}
+  .work .status{color:var(--ink-soft);font-size:12.5px;margin-top:2px}
+
   /* ---------- Contact ---------- */
   .contact-body{padding:clamp(28px,7vh,72px) 0 clamp(52px,9vh,88px)}
   .contact .big{font-size:clamp(34px,6.5vw,84px);font-weight:800;letter-spacing:-.02em;
@@ -227,7 +236,7 @@
     .brand{font-size:15px}
     .brand .kr{display:none}
     .nav-links{margin-left:0;width:100%;justify-content:space-between;gap:4px}
-    .nav-links a{padding:5px 9px;font-size:12.5px}
+    .nav-links a{padding:5px 7px;font-size:12.5px}
     .cv li{grid-template-columns:48px 1fr;font-size:13.5px;padding:6px 0}
     .count{margin-left:0;width:100%}
     .filters button{padding:6px 11px;font-size:12.5px}
@@ -245,7 +254,7 @@
 <body>
 
 <div class="entry" id="entry">
-  <a href="#cv" id="entryLink" aria-label="Enter — go to CV">
+  <a href="#process" id="entryLink" aria-label="Enter — go to Process">
     <img src="intro-blob.jpg" alt="" />
     <span class="hanja" lang="ko-Hani">尹率</span>
   </a>
@@ -255,10 +264,11 @@
   <div class="nav-in">
     <a class="brand" href="#entry" id="brandLink" aria-label="YOON SOL — back to the first screen">YOON SOL<span class="kr">윤솔</span></a>
     <div class="nav-links">
-      <a href="#cv" data-nav="cv">CV</a>
       <a href="#process" data-nav="process">Process</a>
+      <a href="#cv" data-nav="cv">CV</a>
       <a href="#works" data-nav="works">Works</a>
       <a href="#archive" data-nav="archive">Archive</a>
+      <a href="#shop" data-nav="shop">Shop</a>
       <a href="#contact" data-nav="contact">Contact</a>
     </div>
   </div>
@@ -266,7 +276,19 @@
 
 <main id="main">
   <div class="data-error" id="dataError" hidden>작품 정보를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>
-  <!-- 1 · CV -->
+  <!-- 1 · Process -->
+  <section class="screen" id="process" aria-label="Process">
+    <div class="sec-head">
+      <h2>Process<span class="kr">작업 과정</span></h2>
+      <span class="side">Dancheong / 2025</span>
+    </div>
+    <h3 class="sub-head">On Site<span class="kr">현장 작업</span></h3>
+    <div class="studio" id="studio"></div>
+    <h3 class="sub-head">Pattern Studies<span class="kr">문양 연구</span></h3>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <!-- 2 · CV -->
   <section class="screen" id="cv" aria-label="CV">
     <div class="sec-head">
       <h2>CV<span class="kr">경력</span></h2>
@@ -280,18 +302,6 @@
       <div class="cv-en" id="cvEn"></div>
       <div class="cv-ko" id="cvKo" hidden></div>
     </div>
-  </section>
-
-  <!-- 2 · Process -->
-  <section class="screen" id="process" aria-label="Process">
-    <div class="sec-head">
-      <h2>Process<span class="kr">작업 과정</span></h2>
-      <span class="side">Dancheong / 2025</span>
-    </div>
-    <h3 class="sub-head">On Site<span class="kr">현장 작업</span></h3>
-    <div class="studio" id="studio"></div>
-    <h3 class="sub-head">Pattern Studies<span class="kr">문양 연구</span></h3>
-    <div class="steps" id="steps"></div>
   </section>
 
   <!-- 3 · Works -->
@@ -319,7 +329,24 @@
     <div class="grid" id="grid"></div>
   </section>
 
-  <!-- 5 · Contact -->
+  <!-- 5 · Shop -->
+  <section class="screen" id="shop" aria-label="Works for sale">
+    <div class="sec-head">
+      <h2>For Sale<span class="kr">판매</span></h2>
+      <span class="side">Available Works / Inquiries</span>
+    </div>
+    <div class="grid" id="shopGrid"></div>
+    <div class="shop-empty" id="shopEmpty" hidden>
+      <p class="big">Available works<br />coming soon</p>
+      <p>Works for sale will be listed here. For purchase inquiries, please get in touch by email or Instagram. <span class="kr">판매 작품은 이곳에 올라올 예정이에요. 구매 문의는 이메일이나 인스타그램으로 보내 주세요.</span></p>
+      <div class="contact-links">
+        <a class="solid" href="mailto:907fot@gmail.com">907fot@gmail.com</a>
+        <a href="https://www.instagram.com/_u/907fot" target="_blank" rel="noopener">Instagram @907fot ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Contact -->
   <section class="screen contact" id="contact" aria-label="Contact">
     <div class="sec-head">
       <h2>Contact<span class="kr">연락</span></h2>
@@ -372,8 +399,8 @@ function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace
    one viewport height and stacked in menu order, then main is scrolled from
    one to the other (down when moving forward, up when moving back). At rest
    only one screen is shown, so scrolling a page never flows into the next. */
-var ORDER = ["cv","process","works","archive","contact"];
-var current = "cv";
+var ORDER = ["process","cv","works","archive","shop","contact"];
+var current = "process";
 var initialized = false;
 var mainEl = document.getElementById("main");
 var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -480,7 +507,7 @@ document.querySelectorAll("[data-nav]").forEach(function(a){
   });
 });
 
-/* ---------- intro: dive into the black blob, land on the CV page ---------- */
+/* ---------- intro: dive into the black blob, land on the Process page ---------- */
 var entering = false;
 document.getElementById("entryLink").addEventListener("click", function(e){
   e.preventDefault();
@@ -490,35 +517,35 @@ document.getElementById("entryLink").addEventListener("click", function(e){
   if(reducedMotion.matches){
     entry.hidden = true;
     entering = false;
-    showScreen("cv", {force:true, animate:false});
+    showScreen("process", {force:true, animate:false});
     return;
   }
   entry.classList.add("diving");
   setTimeout(function(){
-    showScreen("cv", {force:true, animate:false, focus:false});
-    document.getElementById("cv").classList.add("enter-rise");
+    showScreen("process", {force:true, animate:false, focus:false});
+    document.getElementById("process").classList.add("enter-rise");
     entry.classList.add("leaving");
-    focusScreen("cv");
+    focusScreen("process");
     setTimeout(function(){
       entry.hidden = true;
       entry.classList.remove("diving","leaving");
-      document.getElementById("cv").classList.remove("enter-rise");
+      document.getElementById("process").classList.remove("enter-rise");
       entering = false;
     }, 520);
   }, 900);
 });
-showScreen("cv", {focus:false, animate:false});
+showScreen("process", {focus:false, animate:false});
 
 /* ---------- brand: back to the black-blob first screen ----------
    Reverse of the dive: a black veil fades in over the page, then the blob
    pulls back from full-screen black to its resting size on white, with the
    hanja fading back in. The intro is left in its initial state, so clicking
-   the blob replays the dive into CV. */
+   the blob replays the dive into Process. */
 function returnToIntro(){
   var entry = document.getElementById("entry");
   if(entering || !entry.hidden) return;
   if(reducedMotion.matches){
-    showScreen("cv", {force:true, animate:false, focus:false});
+    showScreen("process", {force:true, animate:false, focus:false});
     entry.hidden = false;
     document.getElementById("entryLink").focus({preventScroll:true});
     return;
@@ -530,7 +557,7 @@ function returnToIntro(){
   entry.classList.remove("leaving");
   setTimeout(function(){
     /* fully black now: reset the page underneath to CV for re-entry */
-    showScreen("cv", {force:true, animate:false, focus:false});
+    showScreen("process", {force:true, animate:false, focus:false});
     entry.classList.remove("diving");
     setTimeout(function(){
       entry.classList.remove("returning");
@@ -561,7 +588,7 @@ document.getElementById("lbClose").addEventListener("click", function(){ dialog.
 dialog.addEventListener("click", function(e){ if(e.target === dialog) dialog.close(); });
 
 /* ---------- data (loaded from data.json; edit via admin.html) ---------- */
-var RECENT = [], WORKS = [], STEPS = [], STUDIO = [];
+var RECENT = [], WORKS = [], STEPS = [], STUDIO = [], SHOP = [];
 
 /* ---------- selected works ---------- */
 function renderRecent(){
@@ -651,6 +678,30 @@ function renderSteps(){
   });
 }
 
+/* ---------- shop (works for sale) ---------- */
+function renderShop(){
+  var host = document.getElementById("shopGrid");
+  host.innerHTML = "";
+  document.getElementById("shopEmpty").hidden = SHOP.length > 0;
+  SHOP.forEach(function(w){
+    var item = {img:w.img, title:w.title, kr:w.kr,
+      meta:[w.meta, w.price, w.status].filter(Boolean).join(" · "),
+      url:w.url, alt:w.alt};
+    var fig = document.createElement("figure");
+    fig.className = "work";
+    fig.innerHTML = '<button type="button" aria-label="View ' + esc(w.title) + ' larger">' +
+      '<img src="' + esc(w.img) + '" alt="' + esc(w.alt) + '" loading="lazy" /></button>' +
+      '<figcaption><div class="t">' + esc(w.title) +
+      (w.kr ? '<span class="kr">' + esc(w.kr) + '</span>' : '') + '</div>' +
+      (w.meta ? '<div class="m">' + esc(w.meta) + '</div>' : '') +
+      (w.price ? '<div class="price">' + esc(w.price) + '</div>' : '') +
+      (w.status ? '<div class="status">' + esc(w.status) + '</div>' : '') +
+      '</figcaption>';
+    fig.querySelector("button").addEventListener("click", function(){ openLb(item); });
+    host.appendChild(fig);
+  });
+}
+
 /* ---------- CV ---------- */
 function cvHtml(groups){
   return (groups || []).map(function(g){
@@ -674,14 +725,17 @@ fetch("data.json", {cache:"no-store"})
     WORKS = data.works || [];
     STEPS = data.steps || [];
     STUDIO = data.studio || [];
+    SHOP = data.shop || [];
     renderRecent();
     renderArchive();
     renderStudio();
     renderSteps();
+    renderShop();
     renderCv(data.cv || {});
   })
   .catch(function(){
     document.getElementById("dataError").hidden = false;
+    renderShop();
   });
 
 /* ---------- CV language ---------- */
