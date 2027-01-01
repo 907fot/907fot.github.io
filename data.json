@@ -516,5 +516,12 @@
       "status": "Sold · 판매 완료",
       "desc": ""
     }
-  ]
+  ],
+  "contact": {
+    "heading": "",
+    "textEn": "Please get in touch by email or Instagram.",
+    "textKr": "작품 문의와 전시·협업 제안은 이메일이나 인스타그램으로 보내 주세요.",
+    "email": "907fot@gmail.com",
+    "instagram": "907fot"
+  }
 }
