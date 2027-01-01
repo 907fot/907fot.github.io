@@ -511,6 +511,35 @@ function renderCv(host){
   p.innerHTML = "한 줄에 하나씩, <b>연도 | 내용 | 장소</b> 순서로 적고 아래 <b>게시하기</b>를 눌러 주세요. 장소가 없으면 마지막 칸은 비워도 돼요.<br />예) 2026 | 〈염원〉 | 갤러리은, 서울";
   host.appendChild(p);
   if(!state.data.cv) state.data.cv = {en:[], ko:[]};
+  /* profile block at the top of the CV: name / born / based */
+  var profile = state.data.cv.profile || (state.data.cv.profile = {
+    nameKr: "윤솔", nameEn: "Yoon Sol",
+    born: "b. 2005, South Korea", based: ""
+  });
+  var ph = document.createElement("div");
+  ph.className = "sub-head";
+  ph.textContent = "프로필 (CV 맨 위)";
+  host.appendChild(ph);
+  var pcard = document.createElement("div");
+  pcard.className = "cv-card";
+  [["nameKr", "이름 (한국어)", "예: 윤솔"],
+   ["nameEn", "이름 (영어)", "예: Yoon Sol"],
+   ["born", "출생", "예: b. 2005, Gwangyang, South Korea"],
+   ["based", "활동지 (비우면 안 보여요)", "예: Based in Seoul, South Korea / Lives and works in Buyeo"]
+  ].forEach(function(f){
+    var label = document.createElement("label");
+    label.textContent = f[1];
+    pcard.appendChild(label);
+    var input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = f[2];
+    input.value = profile[f[0]] || "";
+    input.addEventListener("input", function(){
+      profile[f[0]] = input.value; markDirty();
+    });
+    pcard.appendChild(input);
+  });
+  host.appendChild(pcard);
   [["en", "영어 CV"], ["ko", "한국어 CV"]].forEach(function(pair){
     var lang = pair[0];
     var h = document.createElement("div");

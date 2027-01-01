@@ -114,6 +114,13 @@
 
   /* ---------- CV ---------- */
   .cv-wrap{width:min(860px,100%)}
+  .cv-profile{margin-bottom:clamp(30px,5vh,48px)}
+  .cv-profile .name{font-size:clamp(24px,3.4vw,36px);font-weight:800;
+    letter-spacing:-.01em;line-height:1.2}
+  .cv-profile .name .kr{font-weight:700;margin-right:12px}
+  .cv-profile .born,.cv-profile .based{font-size:16px;color:var(--ink);
+    margin-top:8px;line-height:1.5}
+  .cv-profile .based{color:var(--ink-soft);margin-top:2px}
   .lang{display:inline-flex;border:1px solid var(--line);margin-bottom:22px}
   .lang button{font:inherit;font-weight:600;font-size:13px;cursor:pointer;
     border:0;background:transparent;color:var(--ink-soft);padding:8px 20px}
@@ -295,6 +302,10 @@
       <span class="side">Yoon Sol · b.2005</span>
     </div>
     <div class="cv-wrap cv">
+      <div class="cv-profile" id="cvProfile">
+        <div class="name"><span class="kr">윤솔</span>Yoon Sol</div>
+        <div class="born">b. 2005, South Korea</div>
+      </div>
       <div class="lang" role="group" aria-label="CV language">
         <button type="button" class="lang-en" aria-pressed="true">English</button>
         <button type="button" class="lang-ko" aria-pressed="false">한국어</button>
@@ -716,6 +727,15 @@ function cvHtml(groups){
 function renderCv(cv){
   document.getElementById("cvEn").innerHTML = cvHtml(cv && cv.en);
   document.getElementById("cvKo").innerHTML = cvHtml(cv && cv.ko);
+  var p = cv && cv.profile;
+  if(p && (p.nameKr || p.nameEn || p.born || p.based)){
+    document.getElementById("cvProfile").innerHTML =
+      '<div class="name">' +
+      (p.nameKr ? '<span class="kr">' + esc(p.nameKr) + "</span>" : "") +
+      esc(p.nameEn || "") + "</div>" +
+      (p.born ? '<div class="born">' + esc(p.born) + "</div>" : "") +
+      (p.based ? '<div class="based">' + esc(p.based) + "</div>" : "");
+  }
 }
 
 fetch("data.json", {cache:"no-store"})
