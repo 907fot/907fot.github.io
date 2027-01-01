@@ -738,8 +738,7 @@ function imgsOf(item){
   return item && item.img ? [item.img] : [];
 }
 function multiBadge(item){
-  var n = imgsOf(item).length;
-  return n > 1 ? '<span class="multi-badge">' + n + '장</span>' : '';
+  return "";
 }
 var lbImgs = [], lbIdx = 0;
 function showLbPhoto(){
