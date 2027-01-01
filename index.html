@@ -542,14 +542,18 @@ mainEl.addEventListener("scroll", function(){
     lastScrollTop = y;
     return;
   }
+  /* lastScrollTop is an anchor: touch scrolling fires many tiny events,
+     so accumulate distance from the anchor instead of per-event deltas */
   if(y < 40){
     showNav();
-  } else if(y > lastScrollTop + 8){
+    lastScrollTop = y;
+  } else if(y - lastScrollTop > 24){
     hideNav();
-  } else if(y < lastScrollTop - 8){
+    lastScrollTop = y;
+  } else if(lastScrollTop - y > 24){
     showNav();
+    lastScrollTop = y;
   }
-  lastScrollTop = y;
 }, {passive:true});
 navEl.addEventListener("focusin", showNav);
 
