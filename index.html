@@ -494,6 +494,7 @@ function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace
    one to the other (down when moving forward, up when moving back). At rest
    only one screen is shown, so scrolling a page never flows into the next. */
 var ORDER = ["process","cv","works","archive","shop","contact"];
+var pendingInitialHash = location.hash;
 var current = "process";
 var initialized = false;
 var mainEl = document.getElementById("main");
@@ -511,7 +512,7 @@ function markNav(id){
     if(a.getAttribute("data-nav") === id) a.setAttribute("aria-current","true");
     else a.removeAttribute("aria-current");
   });
-  if(id !== "detail") history.replaceState(null, "", "#" + id);
+  if(id !== "detail" && !pendingInitialHash) history.replaceState(null, "", "#" + id);
 }
 function cleanupTransit(){
   if(!transit) return;
@@ -1057,11 +1058,12 @@ fetch("data.json", {cache:"no-store"})
     renderSteps();
     renderShop();
     renderCv(data.cv || {});
-    var m = location.hash.match(/^#artwork\/(.+)$/);
+    var m = pendingInitialHash.match(/^#artwork\/(.+)$/);
+    var sid = pendingInitialHash.replace("#", "");
+    pendingInitialHash = "";
     if(m){
       openArtworkByImg(decodeURIComponent(m[1]), false);
     } else {
-      var sid = location.hash.replace("#", "");
       if(ORDER.indexOf(sid) >= 0 && sid !== "process"){
         document.getElementById("entry").hidden = true;
         showScreen(sid, {animate:false});
@@ -1069,6 +1071,7 @@ fetch("data.json", {cache:"no-store"})
     }
   })
   .catch(function(){
+    pendingInitialHash = "";
     document.getElementById("dataError").hidden = false;
     renderShop();
   });
