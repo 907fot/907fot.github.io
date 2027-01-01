@@ -95,6 +95,13 @@
   .screen{display:none;max-width:1440px;margin:0 auto;width:100%;
     padding:clamp(26px,4.5vh,52px) clamp(20px,4.5vw,64px) clamp(60px,9vh,100px)}
   .screen.active{display:block}
+  /* sideways swipe to the next/previous category */
+  @keyframes swipeFromRight{from{opacity:.35;transform:translateX(52px)}
+    to{opacity:1;transform:translateX(0)}}
+  @keyframes swipeFromLeft{from{opacity:.35;transform:translateX(-52px)}
+    to{opacity:1;transform:translateX(0)}}
+  .screen.swipe-next{animation:swipeFromRight .28s ease both}
+  .screen.swipe-prev{animation:swipeFromLeft .28s ease both}
   .screen:focus{outline:none}
   /* page change: outgoing and incoming screens are clipped to one viewport
      and stacked, and main scrolls between them (see showScreen) */
@@ -526,6 +533,37 @@ document.querySelectorAll("[data-nav]").forEach(function(a){
     showScreen(a.getAttribute("data-nav"), {animate:false});
   });
 });
+
+/* ---------- sideways swipe: previous / next category ---------- */
+var swipeStart = null;
+mainEl.addEventListener("touchstart", function(e){
+  if(e.touches.length !== 1){ swipeStart = null; return; }
+  var t = e.touches[0];
+  swipeStart = {x:t.clientX, y:t.clientY, time:Date.now()};
+}, {passive:true});
+mainEl.addEventListener("touchend", function(e){
+  if(!swipeStart) return;
+  var t = e.changedTouches[0];
+  var dx = t.clientX - swipeStart.x;
+  var dy = t.clientY - swipeStart.y;
+  var dt = Date.now() - swipeStart.time;
+  swipeStart = null;
+  if(dt > 800 || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if(!document.getElementById("entry").hidden) return;
+  var dialogEl = document.getElementById("lightbox");
+  if(dialogEl && dialogEl.open) return;
+  var idx = ORDER.indexOf(current);
+  var nextIdx = dx < 0 ? idx + 1 : idx - 1;
+  if(nextIdx < 0 || nextIdx >= ORDER.length) return;
+  var id = ORDER[nextIdx];
+  showScreen(id, {animate:false});
+  var el = document.getElementById(id);
+  var cls = dx < 0 ? "swipe-next" : "swipe-prev";
+  el.classList.remove("swipe-next","swipe-prev");
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(function(){ el.classList.remove(cls); }, 320);
+}, {passive:true});
 
 /* ---------- top bar: moves 1:1 with scrolling, attached to the page ---------- */
 var navEl = document.querySelector("nav");
