@@ -72,10 +72,7 @@
   .entry.returning .hanja{transition:opacity .5s ease .35s,transform .5s ease .35s}
 
   /* ---------- nav ---------- */
-  nav{flex:none;z-index:50;background:var(--nav);border-bottom:1px solid var(--line);
-    transition:transform .35s ease,margin-top .35s ease}
-  /* scrolling down slides the category bar up out of view; scrolling up brings it back */
-  body.nav-hidden nav{transform:translateY(-100%)}
+  nav{flex:none;z-index:50;background:var(--nav);border-bottom:1px solid var(--line)}
   .nav-in{max-width:1440px;margin:0 auto;padding:0 clamp(20px,4.5vw,64px);
     display:flex;align-items:center;gap:20px;min-height:64px}
   .brand{text-decoration:none;font-weight:800;letter-spacing:.02em;font-size:17px;white-space:nowrap}
@@ -123,8 +120,6 @@
   .cv-profile .name .kr{font-weight:700;margin-right:12px}
   .cv-profile .born,.cv-profile .based{font-size:16px;color:var(--ink);
     margin-top:8px;line-height:1.5}
-  /* 3-4 blank lines under the name, like the reference CVs */
-  .cv-profile .born{margin-top:clamp(56px,9vh,80px)}
   .cv-profile .based{color:var(--ink-soft);margin-top:2px}
   .lang{display:inline-flex;border:1px solid var(--line);margin-bottom:22px}
   .lang button{font:inherit;font-weight:600;font-size:13px;cursor:pointer;
@@ -461,7 +456,6 @@ function animateScroll(from, to, duration, done){
 
 function showScreen(id, opts){
   opts = opts || {};
-  showNav();
   var animate = opts.animate !== false && !reducedMotion.matches;
   var fromId = current;
   markNav(id);
@@ -523,34 +517,6 @@ document.querySelectorAll("[data-nav]").forEach(function(a){
     showScreen(a.getAttribute("data-nav"));
   });
 });
-
-/* ---------- category bar: hide on scroll down, show on scroll up ---------- */
-var navEl = document.querySelector("nav");
-var lastScrollTop = 0;
-function showNav(){
-  document.body.classList.remove("nav-hidden");
-  navEl.style.marginTop = "";
-}
-function hideNav(){
-  document.body.classList.add("nav-hidden");
-  navEl.style.marginTop = "-" + navEl.offsetHeight + "px";
-}
-mainEl.addEventListener("scroll", function(){
-  var y = mainEl.scrollTop;
-  if(transit || entering || !document.getElementById("entry").hidden){
-    lastScrollTop = y;
-    return;
-  }
-  if(y < 40){
-    showNav();
-  } else if(y > lastScrollTop + 8){
-    hideNav();
-  } else if(y < lastScrollTop - 8){
-    showNav();
-  }
-  lastScrollTop = y;
-}, {passive:true});
-navEl.addEventListener("focusin", showNav);
 
 /* ---------- intro: dive into the black blob, land on the Process page ---------- */
 var entering = false;
