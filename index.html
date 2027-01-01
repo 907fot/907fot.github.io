@@ -628,7 +628,10 @@ mainEl.addEventListener("touchend", function(e){
   if(!document.getElementById("entry").hidden) return;
   var dialogEl = document.getElementById("lightbox");
   if(dialogEl && dialogEl.open) return;
-  if(current === "detail"){ stepDetail(dx < 0 ? 1 : -1); return; }
+  if(current === "detail"){
+    if(dx > 0) closeDetail(); else stepDetail(1);
+    return;
+  }
   var idx = ORDER.indexOf(current);
   var nextIdx = dx < 0 ? idx + 1 : idx - 1;
   if(nextIdx < 0 || nextIdx >= ORDER.length) return;
@@ -743,6 +746,10 @@ function imgsOf(item){
 }
 function multiBadge(item){
   return "";
+}
+function krSub(item){
+  if(!item.kr || item.kr === item.title) return "";
+  return '<span class="kr" style="margin-left:12px">' + esc(item.kr) + '</span>';
 }
 function statusDot(status){
   if(!status) return "";
@@ -916,7 +923,7 @@ function renderRecent(){
       '<img src="' + esc(item.img) + '" alt="' + esc(item.alt) + '" loading="lazy" />' +
       multiBadge(item) + '</button>' +
       '<figcaption><span><span class="t">' + esc(item.title) + '</span>' +
-      '<span class="kr" style="margin-left:8px">' + esc(item.kr) + '</span></span>' +
+      krSub(item) + '</span>' +
       '<span>' + esc(item.meta) + '</span></figcaption>';
     fig.querySelector("button").addEventListener("click", function(){
       openDetail(RECENT, idx, "works", "Back to Works");
@@ -944,8 +951,7 @@ function renderArchive(){
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(w.title) + ' larger">' +
       '<img src="' + esc(item.img) + '" alt="' + esc(w.alt) + '" loading="lazy" />' +
       multiBadge(item) + '</button>' +
-      '<figcaption><div class="t">' + esc(w.title) +
-      '<span class="kr">' + esc(w.kr) + '</span></div>' +
+      '<figcaption><div class="t">' + esc(w.title) + krSub(w) + '</div>' +
       '<div class="m">' + esc(w.meta) + '</div></figcaption>';
     fig.querySelector("button").addEventListener("click", function(){
       openDetail(items, idx, "archive", "Back to Archive");
@@ -973,8 +979,7 @@ function renderStudio(){
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(item.title) + ' larger">' +
       '<img src="' + esc(item.img) + '" alt="' + esc(item.alt) + '" loading="lazy" />' +
       multiBadge(item) + '</button>' +
-      '<figcaption><span class="t">' + esc(item.title) + '</span>' +
-      '<span class="kr">' + esc(item.kr) + '</span>' +
+      '<figcaption><span class="t">' + esc(item.title) + '</span>' + krSub(item) +
       '<div>' + esc(item.meta) + '</div></figcaption>';
     fig.querySelector("button").addEventListener("click", function(){
       openDetail(STUDIO, i, "process", "Back to Process");
@@ -1017,7 +1022,7 @@ function renderShop(){
       '<img src="' + esc(w.img) + '" alt="' + esc(w.alt) + '" loading="lazy" />' +
       multiBadge(item) + '</button>' +
       '<figcaption><span><span class="t">' + esc(w.title) + '</span>' +
-      (w.kr ? '<span class="kr">' + esc(w.kr) + '</span>' : '') +
+      krSub(w) +
       (w.meta ? '<div class="m">' + esc(w.meta) + '</div>' : '') + '</span>' +
       '<span class="buy">' +
       (w.price ? '<div class="price">' + esc(w.price) + '</div>' : '') +
