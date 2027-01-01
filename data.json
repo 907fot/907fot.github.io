@@ -448,6 +448,16 @@
   },
   "shop": [
     {
+      "img": "shop-06.jpg",
+      "title": "십장생도",
+      "kr": "십장생도",
+      "meta": "60 x 85 cm",
+      "alt": "십장생도",
+      "url": "",
+      "price": "₩7,000,000",
+      "status": "Available · 판매 중"
+    },
+    {
       "img": "shop-04.jpg",
       "title": "Competition",
       "kr": "< 경쟁 > Competition",
