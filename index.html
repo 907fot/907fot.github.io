@@ -454,7 +454,7 @@
       </div>
     </div>
     <div class="foot">
-      <span>© 2026 Yoon Sol. All Rights Reserved.</span>
+      <span>© <span id="copyYear">2027</span> Yoon Sol. All Rights Reserved.</span>
       <span>
         <a href="https://www.instagram.com/_u/907fot" target="_blank" rel="noopener">@907fot</a>
         &nbsp;·&nbsp;
@@ -698,6 +698,7 @@ document.getElementById("entryLink").addEventListener("click", function(e){
     }, 520);
   }, 900);
 });
+document.getElementById("copyYear").textContent = new Date().getFullYear();
 showScreen("process", {focus:false, animate:false});
 
 /* ---------- brand: back to the black-blob first screen ----------
