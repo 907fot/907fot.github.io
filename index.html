@@ -628,10 +628,7 @@ mainEl.addEventListener("touchend", function(e){
   if(!document.getElementById("entry").hidden) return;
   var dialogEl = document.getElementById("lightbox");
   if(dialogEl && dialogEl.open) return;
-  if(current === "detail"){
-    if(dx > 0) closeDetail(); else stepDetail(1);
-    return;
-  }
+  if(current === "detail"){ closeDetail(); return; }
   var idx = ORDER.indexOf(current);
   var nextIdx = dx < 0 ? idx + 1 : idx - 1;
   if(nextIdx < 0 || nextIdx >= ORDER.length) return;
@@ -815,7 +812,10 @@ function detailSideText(item, backLabel){
 }
 function openDetail(list, idx, backId, backLabel, push){
   if(idx < 0 || idx >= list.length) return;
-  detailState = {list:list, idx:idx, backId:backId, backLabel:backLabel};
+  var returnScroll = (current === "detail" && detailState)
+    ? detailState.returnScroll : mainEl.scrollTop;
+  detailState = {list:list, idx:idx, backId:backId, backLabel:backLabel,
+    returnScroll:returnScroll};
   var item = list[idx];
   var imgs = imgsOf(item);
   document.getElementById("detailBack").textContent = "← " + backLabel;
@@ -866,7 +866,10 @@ function stepDetail(d){
 }
 function closeDetail(){
   if(!detailState) return;
+  var y = detailState.returnScroll || 0;
   showScreen(detailState.backId, {animate:false});
+  lastScrollTop = y;
+  mainEl.scrollTop = y;
 }
 document.getElementById("detailBack").addEventListener("click", closeDetail);
 document.getElementById("detailBack2").addEventListener("click", closeDetail);
@@ -920,7 +923,7 @@ function renderRecent(){
     var fig = document.createElement("figure");
     fig.className = "selected-fig";
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(item.title) + ' larger">' +
-      '<img src="' + esc(item.img) + '" alt="' + esc(item.alt) + '" loading="lazy" />' +
+      '<img src="' + esc(item.img) + '" alt="' + esc(item.alt) + '" loading="' + (idx < 2 ? "eager" : "lazy") + '" decoding="async" />' +
       multiBadge(item) + '</button>' +
       '<figcaption><span><span class="t">' + esc(item.title) + '</span>' +
       krSub(item) + '</span>' +
@@ -949,7 +952,7 @@ function renderArchive(){
     var fig = document.createElement("figure");
     fig.className = "work";
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(w.title) + ' larger">' +
-      '<img src="' + esc(item.img) + '" alt="' + esc(w.alt) + '" loading="lazy" />' +
+      '<img src="' + esc(item.img) + '" alt="' + esc(w.alt) + '" loading="' + (idx < 6 ? "eager" : "lazy") + '" decoding="async" />' +
       multiBadge(item) + '</button>' +
       '<figcaption><div class="t">' + esc(w.title) + krSub(w) + '</div>' +
       '<div class="m">' + esc(w.meta) + '</div></figcaption>';
@@ -977,7 +980,7 @@ function renderStudio(){
     var fig = document.createElement("figure");
     fig.className = item.cls || (i % 2 ? "s2" : "s1");
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(item.title) + ' larger">' +
-      '<img src="' + esc(item.img) + '" alt="' + esc(item.alt) + '" loading="lazy" />' +
+      '<img src="' + esc(item.img) + '" alt="' + esc(item.alt) + '" loading="' + (i < 2 ? "eager" : "lazy") + '" decoding="async" />' +
       multiBadge(item) + '</button>' +
       '<figcaption><span class="t">' + esc(item.title) + '</span>' + krSub(item) +
       '<div>' + esc(item.meta) + '</div></figcaption>';
@@ -1019,7 +1022,7 @@ function renderShop(){
     var fig = document.createElement("figure");
     fig.className = "selected-fig shop-fig";
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(w.title) + ' larger">' +
-      '<img src="' + esc(w.img) + '" alt="' + esc(w.alt) + '" loading="lazy" />' +
+      '<img src="' + esc(w.img) + '" alt="' + esc(w.alt) + '" loading="' + (idx < 2 ? "eager" : "lazy") + '" decoding="async" />' +
       multiBadge(item) + '</button>' +
       '<figcaption><span><span class="t">' + esc(w.title) + '</span>' +
       krSub(w) +
@@ -1074,6 +1077,7 @@ fetch("data.json", {cache:"no-store"})
     renderSteps();
     renderShop();
     renderCv(data.cv || {});
+    preloadPhotos();
     var m = pendingInitialHash.match(/^#artwork\/(.+)$/);
     var sid = pendingInitialHash.replace("#", "");
     pendingInitialHash = "";
@@ -1091,6 +1095,29 @@ fetch("data.json", {cache:"no-store"})
     document.getElementById("dataError").hidden = false;
     renderShop();
   });
+
+function preloadPhotos(){
+  var seen = {}, queue = [];
+  [STUDIO, RECENT, WORKS, SHOP, STEPS].forEach(function(list){
+    (list || []).forEach(function(item){
+      imgsOf(item.img ? item : {img:"work-" + pad(item.n) + ".jpg"})
+        .concat(item.imgs || []).forEach(function(src){
+          if(src && !seen[src]){ seen[src] = true; queue.push(src); }
+        });
+    });
+  });
+  var i = 0;
+  function next(){
+    if(i >= queue.length) return;
+    var img = new Image();
+    img.decoding = "async";
+    img.onload = img.onerror = next;
+    img.src = queue[i++];
+  }
+  function start(){ next(); next(); next(); }
+  if(window.requestIdleCallback) requestIdleCallback(start, {timeout:1200});
+  else setTimeout(start, 400);
+}
 
 /* ---------- CV language ---------- */
 function setLang(isKo){
