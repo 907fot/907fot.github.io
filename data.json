@@ -448,6 +448,16 @@
   },
   "shop": [
     {
+      "img": "shop-09.jpg",
+      "title": "2020",
+      "kr": "2020",
+      "meta": "디지털",
+      "alt": "2020",
+      "url": "",
+      "price": "Price on request · 가격 문의",
+      "status": "Available · 판매 중"
+    },
+    {
       "img": "shop-04.jpg",
       "title": "Competition",
       "kr": "< 경쟁 > Competition",
