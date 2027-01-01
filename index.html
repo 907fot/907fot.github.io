@@ -150,7 +150,7 @@
   .studio{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
     gap:clamp(18px,3vw,40px);align-items:start;margin-bottom:clamp(52px,8vh,88px)}
   .studio figure{margin:0}
-  .studio button{all:unset;cursor:pointer;display:block;width:100%}
+  .studio button{all:unset;cursor:pointer;display:block;width:100%;position:relative}
   .studio img{width:100%;height:auto;transition:opacity .2s ease}
   .studio button:hover img,.studio button:focus-visible img{opacity:.88}
   .studio figcaption{padding-top:12px;font-size:13.5px;color:var(--ink-soft)}
@@ -161,6 +161,7 @@
     gap:clamp(24px,3.5vh,36px) clamp(14px,2.4vw,32px);align-items:start}
   .step{margin:0;min-width:0}
   .step a{text-decoration:none;display:block}
+  .step .imgwrap{position:relative;display:block}
   .step img{width:100%;aspect-ratio:3/4;object-fit:cover;transition:opacity .2s ease}
   .step a:hover img{opacity:.86}
   .step .when{color:var(--ink-soft);font-size:12px;font-weight:600;
@@ -174,7 +175,9 @@
   /* ---------- Works ---------- */
   .selected-fig{margin:0 auto clamp(60px,9vh,100px);width:min(780px,100%)}
   .selected-fig:last-child{margin-bottom:0}
-  .selected-fig button{all:unset;cursor:pointer;display:block;width:100%}
+  .selected-fig button{all:unset;cursor:pointer;display:block;width:100%;position:relative}
+  .multi-badge{position:absolute;top:10px;right:10px;background:rgba(10,10,10,.72);
+    color:#fff;font-size:12px;font-weight:700;padding:4px 9px;letter-spacing:.04em}
   .selected-fig img{width:100%;height:auto;transition:opacity .2s ease}
   .selected-fig button:hover img,.selected-fig button:focus-visible img{opacity:.9}
   .selected-fig figcaption{width:100%;display:flex;justify-content:space-between;
@@ -195,7 +198,7 @@
   .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
     gap:clamp(34px,5vh,52px) clamp(18px,3vw,40px);align-items:start}
   .work{margin:0;min-width:0}
-  .work button{all:unset;cursor:pointer;display:block;width:100%}
+  .work button{all:unset;cursor:pointer;display:block;width:100%;position:relative}
   .work img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:opacity .2s ease}
   .work button:hover img,.work button:focus-visible img{opacity:.86}
   .work figcaption{padding-top:12px;font-size:13.5px}
@@ -244,6 +247,14 @@
     text-decoration:none;padding:10px 18px;border:1px solid var(--ink);
     background:transparent;color:var(--ink)}
   .lb-actions a{background:var(--ink);color:var(--bg)}
+  .lb-stage{position:relative;display:flex;flex:1;min-height:0}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+    width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;
+    background:rgba(10,10,10,.62);color:#fff;font-size:22px;line-height:1}
+  .lb-prev{left:12px}.lb-next{right:12px}
+  .lb-count{position:absolute;top:12px;right:14px;z-index:2;
+    background:rgba(10,10,10,.62);color:#fff;font-size:12.5px;font-weight:700;
+    padding:4px 10px;border-radius:999px}
 
   @media (max-width:900px){
     .studio{grid-template-columns:1fr;gap:32px}
@@ -396,7 +407,12 @@
 
 <dialog id="lightbox" aria-label="View artwork">
   <div class="lb">
-    <img id="lbImg" alt="" />
+    <div class="lb-stage">
+      <img id="lbImg" alt="" />
+      <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="이전 사진" hidden>‹</button>
+      <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="다음 사진" hidden>›</button>
+      <div class="lb-count" id="lbCount" hidden></div>
+    </div>
     <div class="lb-body">
       <div>
         <div class="t" id="lbTitle"></div>
@@ -658,10 +674,35 @@ document.getElementById("brandLink").addEventListener("click", function(e){
   returnToIntro();
 });
 
-/* ---------- lightbox ---------- */
+/* ---------- lightbox (one work can hold several photos, like Instagram) ---------- */
 var dialog = document.getElementById("lightbox");
+function imgsOf(item){
+  if(item && item.imgs && item.imgs.length) return item.imgs;
+  return item && item.img ? [item.img] : [];
+}
+function multiBadge(item){
+  var n = imgsOf(item).length;
+  return n > 1 ? '<span class="multi-badge">' + n + '장</span>' : '';
+}
+var lbImgs = [], lbIdx = 0;
+function showLbPhoto(){
+  document.getElementById("lbImg").src = lbImgs[lbIdx];
+  var multi = lbImgs.length > 1;
+  document.getElementById("lbPrev").hidden = !multi;
+  document.getElementById("lbNext").hidden = !multi;
+  var count = document.getElementById("lbCount");
+  count.hidden = !multi;
+  count.textContent = (lbIdx + 1) + " / " + lbImgs.length;
+}
+function stepLb(d){
+  if(lbImgs.length < 2) return;
+  lbIdx = (lbIdx + d + lbImgs.length) % lbImgs.length;
+  showLbPhoto();
+}
 function openLb(item){
-  document.getElementById("lbImg").src = item.img;
+  lbImgs = imgsOf(item);
+  lbIdx = 0;
+  showLbPhoto();
   document.getElementById("lbImg").alt = item.alt;
   document.getElementById("lbTitle").innerHTML =
     esc(item.title) + (item.kr ? '<span class="kr">' + esc(item.kr) + '</span>' : '');
@@ -672,6 +713,22 @@ function openLb(item){
   dialog.showModal();
 }
 document.getElementById("lbClose").addEventListener("click", function(){ dialog.close(); });
+document.getElementById("lbPrev").addEventListener("click", function(){ stepLb(-1); });
+document.getElementById("lbNext").addEventListener("click", function(){ stepLb(1); });
+dialog.addEventListener("keydown", function(e){
+  if(e.key === "ArrowLeft") stepLb(-1);
+  if(e.key === "ArrowRight") stepLb(1);
+});
+var lbTouchX = null;
+dialog.addEventListener("touchstart", function(e){
+  lbTouchX = e.touches.length === 1 ? e.touches[0].clientX : null;
+}, {passive:true});
+dialog.addEventListener("touchend", function(e){
+  if(lbTouchX === null) return;
+  var dx = e.changedTouches[0].clientX - lbTouchX;
+  lbTouchX = null;
+  if(Math.abs(dx) > 48) stepLb(dx < 0 ? 1 : -1);
+}, {passive:true});
 dialog.addEventListener("click", function(e){ if(e.target === dialog) dialog.close(); });
 
 /* ---------- data (loaded from data.json; edit via admin.html) ---------- */
@@ -685,7 +742,8 @@ function renderRecent(){
     var fig = document.createElement("figure");
     fig.className = "selected-fig";
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(item.title) + ' larger">' +
-      '<img src="' + esc(item.img) + '" alt="' + esc(item.alt) + '" loading="lazy" /></button>' +
+      '<img src="' + esc(item.img) + '" alt="' + esc(item.alt) + '" loading="lazy" />' +
+      multiBadge(item) + '</button>' +
       '<figcaption><span><span class="t">' + esc(item.title) + '</span>' +
       '<span class="kr" style="margin-left:8px">' + esc(item.kr) + '</span></span>' +
       '<span>' + esc(item.meta) + '</span></figcaption>';
@@ -706,12 +764,13 @@ function renderArchive(){
   count.textContent = list.length + (list.length === 1 ? " work" : " works");
   grid.innerHTML = "";
   list.forEach(function(w){
-    var item = {img:w.img || ("work-" + pad(w.n) + ".jpg"), title:w.title, kr:w.kr,
+    var item = {img:w.img || ("work-" + pad(w.n) + ".jpg"), imgs:w.imgs, title:w.title, kr:w.kr,
       meta:w.meta, date:w.date, url:w.url, alt:w.alt};
     var fig = document.createElement("figure");
     fig.className = "work";
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(w.title) + ' larger">' +
-      '<img src="' + esc(item.img) + '" alt="' + esc(w.alt) + '" loading="lazy" /></button>' +
+      '<img src="' + esc(item.img) + '" alt="' + esc(w.alt) + '" loading="lazy" />' +
+      multiBadge(item) + '</button>' +
       '<figcaption><div class="t">' + esc(w.title) +
       '<span class="kr">' + esc(w.kr) + '</span></div>' +
       '<div class="m">' + esc(w.meta) + '</div></figcaption>';
@@ -737,7 +796,8 @@ function renderStudio(){
     var fig = document.createElement("figure");
     fig.className = item.cls || (i % 2 ? "s2" : "s1");
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(item.title) + ' larger">' +
-      '<img src="' + esc(item.img) + '" alt="' + esc(item.alt) + '" loading="lazy" /></button>' +
+      '<img src="' + esc(item.img) + '" alt="' + esc(item.alt) + '" loading="lazy" />' +
+      multiBadge(item) + '</button>' +
       '<figcaption><span class="t">' + esc(item.title) + '</span>' +
       '<span class="kr">' + esc(item.kr) + '</span>' +
       '<div>' + esc(item.meta) + '</div></figcaption>';
@@ -753,7 +813,8 @@ function renderSteps(){
     var fig = document.createElement("figure");
     fig.className = "step";
     var inner =
-      '<img src="' + esc(s.img || ("work-" + pad(s.n) + ".jpg")) + '" alt="' + esc(s.alt) + '" loading="lazy" />' +
+      '<span class="imgwrap"><img src="' + esc(s.img || ("work-" + pad(s.n) + ".jpg")) + '" alt="' + esc(s.alt) + '" loading="lazy" />' +
+      multiBadge(s) + '</span>' +
       '<div class="when">' + esc(s.when) + '</div>' +
       '<div class="t">' + esc(s.title) + '<span class="kr">' + esc(s.kr) + '</span></div>' +
       '<div class="m">' + esc(s.meta) + '</div>' +
@@ -771,13 +832,14 @@ function renderShop(){
   host.innerHTML = "";
   document.getElementById("shopEmpty").hidden = SHOP.length > 0;
   SHOP.forEach(function(w){
-    var item = {img:w.img, title:w.title, kr:w.kr,
+    var item = {img:w.img, imgs:w.imgs, title:w.title, kr:w.kr,
       meta:[w.meta, w.price, w.status].filter(Boolean).join(" · "),
       url:w.url, alt:w.alt};
     var fig = document.createElement("figure");
     fig.className = "work";
     fig.innerHTML = '<button type="button" aria-label="View ' + esc(w.title) + ' larger">' +
-      '<img src="' + esc(w.img) + '" alt="' + esc(w.alt) + '" loading="lazy" /></button>' +
+      '<img src="' + esc(w.img) + '" alt="' + esc(w.alt) + '" loading="lazy" />' +
+      multiBadge(item) + '</button>' +
       '<figcaption><div class="t">' + esc(w.title) +
       (w.kr ? '<span class="kr">' + esc(w.kr) + '</span>' : '') + '</div>' +
       (w.meta ? '<div class="m">' + esc(w.meta) + '</div>' : '') +

@@ -48,7 +48,21 @@
   .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
   @media (max-width:640px){.grid{gap:12px 6px}}
   .tile{margin:0;min-width:0}
-  .tile button{all:unset;cursor:pointer;display:block;width:100%}
+  .tile button{all:unset;cursor:pointer;display:block;width:100%;position:relative}
+  .tile .multi-badge{position:absolute;top:6px;right:6px;background:rgba(10,10,10,.72);
+    color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px}
+  .bundle{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);
+    padding:12px;margin-top:14px;cursor:pointer}
+  .bundle input{width:20px;height:20px;flex:none;margin:1px 0 0}
+  .bundle .t{font-weight:700}
+  .bundle .s{color:var(--ink-soft);font-size:13px}
+  .edit-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+  .edit-strip figure{margin:0;position:relative}
+  .edit-strip img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f4f4f4;cursor:pointer}
+  .edit-strip .rm{position:absolute;top:4px;right:4px;width:26px;height:26px;padding:0;
+    background:rgba(0,0,0,.65);color:#fff;border:0;font-size:14px;line-height:1}
+  .edit-strip .cover{position:absolute;left:4px;bottom:4px;background:rgba(10,10,10,.72);
+    color:#fff;font-size:11px;font-weight:700;padding:2px 7px}
   .tile img{width:100%;aspect-ratio:1;object-fit:cover;background:#f4f4f4;display:block}
   .tile button:hover img{opacity:.88}
   .tile figcaption{padding-top:6px;font-size:12.5px;line-height:1.35;
@@ -151,6 +165,11 @@
     </label>
     <input type="file" id="addFiles" accept="image/*" multiple class="hidden" />
     <div class="previews" id="addPreviews"></div>
+    <label class="bundle" for="addBundle">
+      <input type="checkbox" id="addBundle" checked />
+      <span><span class="t">여러 장을 한 작품으로 묶기</span><br />
+      <span class="s">인스타처럼 한 작품 안에 사진이 여러 장 들어가요. 끄면 사진마다 따로 올라가요.</span></span>
+    </label>
     <label>2. 어디에 올릴까요?</label>
     <div class="chips" id="addCats"></div>
     <label for="addTitle">3. 제목</label>
@@ -178,6 +197,12 @@
       <button type="button" class="close" data-close="editSheetBack" aria-label="닫기">✕</button>
     </div>
     <img class="edit-photo" id="editPhoto" alt="" />
+    <label>이 작품의 사진들 (첫 장이 대표 사진 · 눌러서 대표로 바꾸기)</label>
+    <div class="edit-strip" id="editStrip"></div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="small" id="editAddBtn">＋ 사진 더 추가하기 (여러 장 가능)</button>
+      <input type="file" id="editAdd" accept="image/*" multiple class="hidden" />
+    </div>
     <div class="row" style="margin-top:12px">
       <button type="button" class="small" id="editReplaceBtn">사진 바꾸기</button>
       <input type="file" id="editReplace" accept="image/*" class="hidden" />
@@ -394,14 +419,27 @@ function nextFilename(prefix){
   state.repoFiles.forEach(consider);
   state.pending.forEach(function(_, name){ consider(name); });
   COLLECTIONS.forEach(function(c){
-    (state.data[c.key] || []).forEach(function(item){ consider(item.img); });
+    (state.data[c.key] || []).forEach(function(item){
+      consider(item.img);
+      (item.imgs || []).forEach(consider);
+    });
   });
   var n = max + 1;
   return {n:n, name:prefix + "-" + (n < 10 ? "0" : "") + n + ".jpg"};
 }
-function thumbSrc(item){
-  var p = state.pending.get(item.img);
-  return p ? p.previewUrl : item.img;
+function imgsOf(item){
+  if(item && item.imgs && item.imgs.length) return item.imgs;
+  return item && item.img ? [item.img] : [];
+}
+function syncImgs(item, list){
+  item.img = list[0];
+  if(list.length > 1) item.imgs = list.slice();
+  else delete item.imgs;
+}
+function thumbSrc(item, name){
+  var key = name || item.img;
+  var p = state.pending.get(key);
+  return p ? p.previewUrl : key;
 }
 function fixStudioCls(){
   (state.data.studio || []).forEach(function(item, i){
@@ -471,6 +509,12 @@ function renderCollection(host, col){
     img.alt = item.alt || "";
     img.loading = "lazy";
     btn.appendChild(img);
+    if(imgsOf(item).length > 1){
+      var badge = document.createElement("span");
+      badge.className = "multi-badge";
+      badge.textContent = imgsOf(item).length + "장";
+      btn.appendChild(badge);
+    }
     btn.addEventListener("click", function(){ openEdit(col, idx); });
     fig.appendChild(btn);
     var cap = document.createElement("figcaption");
@@ -710,9 +754,21 @@ $("addPublishBtn").addEventListener("click", function(){
   if(!titleKr && !titleEn){ toast("제목을 적어 주세요.", true); return; }
   var meta = $("addMeta").value.trim();
   var url = $("addUrl").value.trim();
-  var newItems = addState.files.map(function(f){
-    var next = nextFilename(col.prefix);
-    state.pending.set(next.name, f.prepared);
+  var bundle = $("addBundle").checked && addState.files.length > 1;
+  var bundledNames = [];
+  var sourceFiles = bundle ? [addState.files[0]] : addState.files;
+  if(bundle){
+    bundledNames = addState.files.map(function(f){
+      var next = nextFilename(col.prefix);
+      state.pending.set(next.name, f.prepared);
+      return next.name;
+    });
+  }
+  var newItems = sourceFiles.map(function(f){
+    var next = bundle
+      ? {name: bundledNames[0], n: parseInt(bundledNames[0].match(/(\d+)\.jpg$/)[1], 10)}
+      : nextFilename(col.prefix);
+    if(!bundle) state.pending.set(next.name, f.prepared);
     var item = {
       img: next.name,
       title: titleEn,
@@ -730,6 +786,7 @@ $("addPublishBtn").addEventListener("click", function(){
       item.when = todayYm();
       item.n = next.n;
     }
+    if(bundle) item.imgs = bundledNames.slice();
     if(col.key === "shop"){
       item.price = $("addPrice") && $("addPrice").value.trim()
         ? $("addPrice").value.trim() : "Price on request · 가격 문의";
@@ -774,6 +831,7 @@ function openEdit(col, idx){
   var item = itemsOf(col)[idx];
   editState = {col: col, idx: idx, inputs: {}};
   $("editPhoto").src = thumbSrc(item);
+  renderEditStrip();
   var catSel = $("editCat");
   catSel.innerHTML = "";
   COLLECTIONS.forEach(function(c){
@@ -791,6 +849,69 @@ function openEdit(col, idx){
   });
   openSheet("editSheetBack");
 }
+function renderEditStrip(){
+  var item = currentEditItem();
+  var host = $("editStrip");
+  host.innerHTML = "";
+  imgsOf(item).forEach(function(name, i){
+    var fig = document.createElement("figure");
+    var img = document.createElement("img");
+    img.src = thumbSrc(item, name);
+    img.alt = "";
+    img.title = "눌러서 대표 사진으로";
+    img.addEventListener("click", function(){
+      var list = imgsOf(currentEditItem()).slice();
+      list.splice(i, 1);
+      list.unshift(name);
+      syncImgs(currentEditItem(), list);
+      $("editPhoto").src = thumbSrc(currentEditItem());
+      renderEditStrip();
+      toast("대표 사진을 바꿨어요. 저장하고 게시하기를 눌러 주세요.");
+    });
+    fig.appendChild(img);
+    if(i === 0){
+      var cover = document.createElement("span");
+      cover.className = "cover";
+      cover.textContent = "대표";
+      fig.appendChild(cover);
+    }
+    if(imgsOf(item).length > 1){
+      var rm = document.createElement("button");
+      rm.type = "button"; rm.className = "rm"; rm.textContent = "✕";
+      rm.setAttribute("aria-label", "이 사진 빼기");
+      rm.addEventListener("click", function(){
+        var list = imgsOf(currentEditItem()).slice();
+        list.splice(i, 1);
+        syncImgs(currentEditItem(), list);
+        $("editPhoto").src = thumbSrc(currentEditItem());
+        renderEditStrip();
+        toast("사진을 뺐어요. 저장하고 게시하기를 눌러 주세요.");
+      });
+      fig.appendChild(rm);
+    }
+    host.appendChild(fig);
+  });
+}
+$("editAddBtn").addEventListener("click", function(){ $("editAdd").click(); });
+$("editAdd").addEventListener("change", function(){
+  var files = Array.from(this.files || []);
+  this.value = "";
+  if(!files.length || !editState) return;
+  toast("사진 준비 중…");
+  Promise.all(files.map(function(f){ return resizeImage(f); }))
+    .then(function(preparedList){
+      var item = currentEditItem();
+      var list = imgsOf(item).slice();
+      preparedList.forEach(function(prepared){
+        var next = nextFilename(editState.col.prefix);
+        state.pending.set(next.name, prepared);
+        list.push(next.name);
+      });
+      syncImgs(item, list);
+      renderEditStrip();
+      toast(preparedList.length + "장 추가했어요. 저장하고 게시하기를 눌러 주세요.");
+    }).catch(function(err){ toast(err.message, true); });
+});
 function currentEditItem(){
   return itemsOf(editState.col)[editState.idx];
 }
@@ -811,9 +932,12 @@ $("editReplace").addEventListener("change", function(){
     var item = currentEditItem();
     var next = nextFilename(editState.col.prefix);
     state.pending.set(next.name, prepared);
-    item.img = next.name;
+    var list = imgsOf(item).slice();
+    list[0] = next.name;
+    syncImgs(item, list);
     if(editState.col.prefix === "work") item.n = next.n;
     $("editPhoto").src = prepared.previewUrl;
+    renderEditStrip();
     toast("새 사진으로 바꿨어요. 저장하고 게시하기를 눌러 주세요.");
   }).catch(function(err){ toast(err.message, true); });
 });
